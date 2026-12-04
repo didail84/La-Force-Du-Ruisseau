@@ -1,5 +1,11 @@
 /* La Force du Ruisseau — historique des versions (affiché dans 🛡 › Versions). Le plus récent en premier. */
 window.QUALITE_JOURNAL = [
+  {version: '2.3.0', date: '2026-12-04', lignes: [
+    'Socle commun des logiciels de Didier : bouton « ⚙ Sauvegardes et réglages » en bas (ou Ctrl+,) — sauvegardes automatiques dans Documents/Didail/Sauvegardes (une par jour, toutes les 30 min si modifié, avant chaque mise à jour), restauration en un clic, 2ᵉ copie vers un NAS ou Drive.',
+    'Annuler / Rétablir (Ctrl+Z / Ctrl+Maj+Z) sur les études, corbeille 30 jours.',
+    'Base commune : le chantier de chaque étude est partagé avec Roseau Gestion, PhotoMaster, la Vigie des Risques…',
+    'Journal des plantages avec signalement GitHub prérempli, code de verrouillage, mode démo, profils.'
+  ]},
   {version: '2.2.0', date: '2026-12-03', lignes: [
     'Nouvelle rubrique « Photos du site » : photothèque par étude (date, GPS, focale lus dans la photo), étapes, légendes, étiquettes, recherche.',
     'Plan des prises de vue : photos placées à la souris ou d’après leur GPS, avec la direction de visée.',

@@ -1,7 +1,7 @@
 {
   "name": "la-force-du-ruisseau",
   "productName": "La Force du Ruisseau",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "description": "Poussée de l'eau, stabilité des seuils et barrages de ruisseau, crue, puissance et micro-centrale.",
   "author": {
     "name": "Didier Beltran"
@@ -16,7 +16,7 @@
   },
   "scripts": {
     "start": "electron .",
-    "test": "electron . --banc-essai --no-sandbox",
+    "test": "node tests/banc-socle.js && electron . --banc-essai --no-sandbox",
     "figer": "electron . --banc-essai --figer --no-sandbox",
     "dist": "electron-builder --publish never",
     "dist:win": "electron-builder --win --publish never",
@@ -41,6 +41,7 @@
     "files": [
       "main.js",
       "preload.js",
+      "socle-main.js",
       "package.json",
       "app/**",
       "build/icon.png"

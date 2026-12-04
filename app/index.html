@@ -199,7 +199,7 @@ table.t{width:100%;border-collapse:collapse;font-size:13px}
 <script>
 (function(){
 'use strict';
-var VERSION='2.2.0', SCHEMA=3, CLE='fdr-donnees', CLE_IHM='fdr-ihm';
+var VERSION='2.3.0', SCHEMA=3, CLE='fdr-donnees', CLE_IHM='fdr-ihm';
 var F=window.FDR, fmt=F.fmt;
 var DESK=window.fdrDesk||null;
 /* :root data-theme fourni par la page Claude */
@@ -1248,5 +1248,9 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <script src="qualite/reference-figee.js"></script>
 <script src="qualite/cas-reels.js"></script>
 <script src="qualite/cas-reference.js"></script>
+<!-- Socle commun 2.0 (mode intégré) : sauvegardes automatiques, annuler, corbeille, base commune, plantages -->
+<link rel="stylesheet" href="socle/socle.css">
+<script src="socle/socle.js"></script>
+<script src="socle/hote-la-force-du-ruisseau.js"></script>
 </body>
 </html>

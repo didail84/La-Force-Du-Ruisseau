@@ -5,7 +5,7 @@
  * pour que les études enregistrées (localStorage) soient retrouvées à chaque lancement.
  * La même page sert aussi de page Claude (mode réduit) : une seule base de code.
  */
-const {app, BrowserWindow, protocol, net, shell, ipcMain, dialog, Menu, screen} = require('electron');
+const {app, BrowserWindow, protocol, net, shell, ipcMain, dialog, Menu, screen, Notification} = require('electron');
 const path = require('node:path');
 const fs = require('node:fs/promises');
 const fsSync = require('node:fs');
@@ -158,6 +158,7 @@ app.whenReady().then(() => {
   if (process.platform !== 'darwin') Menu.setApplicationMenu(null);
   serveApp();
   setupIpc();
+  require('./socle-main.js').installer({app, ipcMain, shell, dialog, Notification, PKG, fenetre: () => win});
   createWindow();
   if (!BANC) setTimeout(checkUpdate, 8000);
   app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); else if (win) win.show(); });

@@ -18,7 +18,7 @@
 
   Q.config({
     logiciel: 'La Force du Ruisseau',
-    version: '2.2.0',
+    version: '2.3.0',
     depot: 'didail84/la-force-du-ruisseau',
     couleur: '#1F7A52',
     sources: [
@@ -722,6 +722,20 @@
   /* ================================================================
      D. OUVRAGES RÉELS
      ================================================================ */
+  Q.cas('2.3 — Socle commun branché (sauvegardes, base commune, plantages)', function (t) {
+    var SC = window.Socle;
+    t.vrai(!!(SC && SC.pret), 'le socle a démarré');
+    if (!SC) return;
+    t.vrai(SC.estCleDonnees('fdr-donnees') && !SC.estCleDonnees('fdr-ihm'), 'les études sont sauvegardées, pas l’état de l’écran');
+    t.vrai(!!document.querySelector('footer.etat .fdr-sc'), 'bouton « Sauvegardes et réglages » dans la barre d’état');
+    t.vrai(!SC.raccourcis.some(function (r) { return r.combo === 'Ctrl+K'; }), 'Ctrl+K reste la recherche du logiciel');
+    /* comme l’enregistrement automatique du logiciel : les études vont dans le stockage, puis instantané */
+    localStorage.setItem('fdr-donnees', JSON.stringify(FDR_IHM.donnees()));
+    var inst = SC.sauvegarde.instantane('test');
+    t.vrai(inst.donnees['fdr-donnees'] != null && JSON.parse(inst.donnees['fdr-donnees']).etudes.length > 0, 'une sauvegarde contient bien les études');
+    t.egal(SC.plantages.liste().length, 0, 'aucun plantage au démarrage');
+  }, {groupe: GC});
+
   (window.FDR_CAS_REELS || []).forEach(function (c) {
     Q.cas('Ouvrage réel — ' + c.nom, function (t) {
       var R = F.calculer(Object.assign(F.scenarioDefaut(c.scenario.type || 'gabion'), c.scenario));
