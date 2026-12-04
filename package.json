@@ -1,0 +1,102 @@
+{
+  "name": "la-force-du-ruisseau",
+  "productName": "La Force du Ruisseau",
+  "version": "2.2.0",
+  "description": "Poussée de l'eau, stabilité des seuils et barrages de ruisseau, crue, puissance et micro-centrale.",
+  "author": {
+    "name": "Didier Beltran"
+  },
+  "license": "MIT",
+  "main": "main.js",
+  "private": true,
+  "homepage": "https://github.com/didail84/la-force-du-ruisseau",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/didail84/la-force-du-ruisseau.git"
+  },
+  "scripts": {
+    "start": "electron .",
+    "test": "electron . --banc-essai --no-sandbox",
+    "figer": "electron . --banc-essai --figer --no-sandbox",
+    "dist": "electron-builder --publish never",
+    "dist:win": "electron-builder --win --publish never",
+    "dist:mac": "electron-builder --mac --publish never",
+    "dist:linux": "electron-builder --linux --publish never"
+  },
+  "devDependencies": {
+    "electron": "^43.7.11",
+    "electron-builder": "26.17.0"
+  },
+  "desktop": {
+    "host": "la-force-du-ruisseau",
+    "repo": "didail84/la-force-du-ruisseau",
+    "api": "fdrDesk",
+    "background": "#14201A",
+    "suite": "Chantier"
+  },
+  "build": {
+    "appId": "io.github.didail84.laforceduruisseau",
+    "productName": "La Force du Ruisseau",
+    "artifactName": "LaForceDuRuisseau-${version}-${os}-${arch}.${ext}",
+    "files": [
+      "main.js",
+      "preload.js",
+      "package.json",
+      "app/**",
+      "build/icon.png"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
+      "category": "public.app-category.productivity",
+      "identity": "-",
+      "minimumSystemVersion": "12.0",
+      "icon": "build/icon.png"
+    },
+    "dmg": {
+      "title": "La Force du Ruisseau ${version}"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "La Force du Ruisseau",
+      "installerLanguages": [
+        "fr_FR"
+      ],
+      "language": "1036"
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "category": "Office",
+      "icon": "build/icon.png"
+    },
+    "publish": null
+  }
+}

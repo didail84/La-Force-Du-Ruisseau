@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La Force du Ruisseau</title>
+<style>
+:root{
+  --acc:#1F7A52;--acc2:#16613F;--acc-l:#E3F1EA;
+  --bg:#F3F5F3;--surf:#FFFFFF;--surf2:#F7F9F7;--txt:#1B2420;--txt2:#5B6B63;--bord:#DCE3DE;
+  --side:#14201A;--side2:#1C2B23;--sidetxt:#C9D6CF;
+  --ok:#1F7A52;--ok-l:#E3F1EA;--lim:#B7791F;--lim-l:#FBF1DE;--ko:#B83A2E;--ko-l:#FBE6E3;
+  --eau:#3B82C4;--eau-l:#D8E8F6;--sol:#9C7B55;
+  --r:8px;--pad:14px;--fs:14px;
+  font-family:Inter,"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+}
+:root.sombre{--bg:#111714;--surf:#19211D;--surf2:#1E2823;--txt:#E4ECE7;--txt2:#93A39A;--bord:#2C3832;--acc-l:#173326;
+  --ok-l:#173326;--lim-l:#3A2E14;--ko-l:#3D1C18;--eau-l:#1B3047;--side:#0B110E;--side2:#141D18}
+:root.compact{--pad:9px;--fs:13px}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-size:var(--fs)}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--acc)}
+.app{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto 1fr auto;height:100vh}
+/* Menus */
+.menus{grid-column:1/3;display:flex;gap:2px;background:var(--surf);border-bottom:1px solid var(--bord);padding:2px 6px;position:relative;z-index:50}
+.menus>div{position:relative}
+.menus>div>button{background:none;border:0;padding:4px 10px;border-radius:5px;cursor:pointer;font-size:13px}
+.menus>div>button:hover,.menus>div.ouvert>button{background:var(--surf2)}
+.menu-l{display:none;position:absolute;top:100%;left:0;min-width:240px;background:var(--surf);border:1px solid var(--bord);border-radius:var(--r);box-shadow:0 10px 30px rgba(0,0,0,.15);padding:4px}
+.ouvert .menu-l{display:block}
+.menu-l button{display:flex;justify-content:space-between;width:100%;background:none;border:0;text-align:left;padding:6px 10px;border-radius:5px;cursor:pointer}
+.menu-l button:hover{background:var(--acc-l)}
+.menu-l kbd{color:var(--txt2);font-size:11px;font-family:inherit}
+.menu-l hr{border:0;border-top:1px solid var(--bord);margin:4px}
+/* Barre latérale */
+.side{grid-row:2/4;background:var(--side);color:var(--sidetxt);width:230px;display:flex;flex-direction:column;transition:width .15s;overflow:hidden}
+.side.replie{width:58px}
+.logo{display:flex;align-items:center;gap:10px;padding:14px 14px 10px;color:#fff;font-weight:700;white-space:nowrap}
+.logo svg{flex:none}
+.logo small{display:block;font-weight:400;font-size:11px;color:#8FA79A}
+.side h6{margin:14px 16px 4px;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#6F8A7C;white-space:nowrap}
+.side nav button{display:flex;align-items:center;gap:11px;width:calc(100% - 12px);margin:1px 6px;padding:8px 10px;background:none;border:0;border-radius:6px;color:inherit;cursor:pointer;white-space:nowrap;text-align:left}
+.side nav button:hover{background:var(--side2);color:#fff}
+.side nav button.actif{background:var(--acc);color:#fff}
+.side nav svg{flex:none;width:18px;height:18px}
+.side .bas{margin-top:auto;border-top:1px solid #24352C;padding:6px 0}
+.side.replie h6,.side.replie .txt,.side.replie .logo span{display:none}
+/* Barre du haut */
+.haut{display:flex;align-items:center;gap:10px;padding:10px 18px;background:var(--surf);border-bottom:1px solid var(--bord)}
+.haut h1{font-size:17px;margin:0;font-weight:650;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.recherche{display:flex;align-items:center;gap:6px;background:var(--surf2);border:1px solid var(--bord);border-radius:7px;padding:5px 10px;color:var(--txt2);cursor:pointer;min-width:230px}
+.recherche kbd{margin-left:auto;font-size:11px;font-family:inherit}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--bord);background:var(--surf);padding:7px 12px;border-radius:7px;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--acc)}
+.btn.p{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.p:hover{background:var(--acc2)}
+.btn.s{padding:4px 9px;font-size:12.5px}
+.btn.d{color:var(--ko)}
+.btn svg{width:15px;height:15px}
+.profil{width:32px;height:32px;border-radius:50%;background:var(--acc-l);color:var(--acc);display:grid;place-items:center;font-weight:700}
+/* Contenu */
+.zone{display:grid;grid-template-columns:minmax(0,1fr) auto;min-height:0;overflow:hidden}
+.contenu{overflow:auto;padding:18px 22px 60px;min-width:0}
+.detail{width:0;overflow:auto;background:var(--surf);border-left:1px solid var(--bord);transition:width .15s}
+.detail.ouvert{width:340px}
+.detail .in{padding:16px;width:340px}
+.etat{grid-column:1/3;display:flex;gap:18px;align-items:center;padding:5px 14px 5px 56px;background:var(--surf);border-top:1px solid var(--bord);font-size:12px;color:var(--txt2)}
+.etat .pt{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:5px}
+.etat .ver{margin-left:auto}
+/* Onglets */
+.onglets{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid var(--bord);margin:-4px 0 16px}
+.onglets button{background:none;border:0;border-bottom:2px solid transparent;padding:8px 12px;cursor:pointer;white-space:nowrap;color:var(--txt2);display:flex;align-items:center;gap:6px}
+.onglets button.actif{border-color:var(--acc);color:var(--txt);font-weight:600}
+.onglets .x{opacity:.5;font-size:12px;padding:0 2px}
+.onglets .x:hover{opacity:1;color:var(--ko)}
+/* Cartes */
+.grille{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.carte{background:var(--surf);border:1px solid var(--bord);border-radius:var(--r);padding:var(--pad)}
+.carte h3{margin:0 0 10px;font-size:14px;font-weight:650;display:flex;align-items:center;gap:8px}
+.carte h3 .aide{margin-left:auto;font-weight:400;font-size:12px;color:var(--txt2)}
+.chiffre{font-size:26px;font-weight:700;margin:2px 0}
+.chiffre small{font-size:13px;font-weight:500;color:var(--txt2)}
+.sous{color:var(--txt2);font-size:12.5px}
+.calc{display:grid;grid-template-columns:minmax(330px,420px) minmax(0,1fr);gap:16px;align-items:start}
+/* Formulaires */
+fieldset{border:1px solid var(--bord);border-radius:var(--r);padding:10px 12px 12px;margin:0 0 12px;background:var(--surf)}
+legend{font-weight:650;padding:0 6px;font-size:13px}
+.ch{display:grid;grid-template-columns:1fr 128px;align-items:center;gap:8px;margin:5px 0}
+.ch label{font-size:13px;color:var(--txt)}
+.ch label i{font-style:normal;color:var(--txt2);font-size:11.5px;display:block}
+.ch .u{position:relative}
+.ch input,.ch select{width:100%;padding:6px 8px;border:1px solid var(--bord);border-radius:6px;background:var(--surf2)}
+.ch .u input{padding-right:42px}
+.ch .u span{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:11.5px;color:var(--txt2);pointer-events:none}
+.ch input:focus,.ch select:focus{outline:2px solid var(--acc-l);border-color:var(--acc)}
+.ch input.err{border-color:var(--ko);background:var(--ko-l)}
+.ch.case{grid-template-columns:1fr auto}
+input[type=text].large,textarea.large{width:100%;padding:7px 9px;border:1px solid var(--bord);border-radius:6px;background:var(--surf2)}
+/* Tableaux */
+table.t{width:100%;border-collapse:collapse;font-size:13px}
+.t th,.t td{padding:7px 9px;border-bottom:1px solid var(--bord);text-align:left;vertical-align:top}
+.t th{font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--txt2);font-weight:600;background:var(--surf2);cursor:pointer;user-select:none;position:sticky;top:0}
+.t td.n,.t th.n{text-align:right;font-variant-numeric:tabular-nums}
+.t tr.cl:hover td{background:var(--acc-l);cursor:pointer}
+.t tr.sel td{background:var(--acc-l)}
+.tag{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:20px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.tag.ok{background:var(--ok-l);color:var(--ok)}.tag.limite{background:var(--lim-l);color:var(--lim)}.tag.ko{background:var(--ko-l);color:var(--ko)}
+.tag.neutre{background:var(--surf2);color:var(--txt2)}
+.bandeau{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:var(--r);margin-bottom:14px;font-weight:600}
+.bandeau.ok{background:var(--ok-l);color:var(--ok)}.bandeau.limite{background:var(--lim-l);color:var(--lim)}.bandeau.ko{background:var(--ko-l);color:var(--ko)}
+.bandeau span{font-weight:400;color:var(--txt)}
+.pts{list-style:none;margin:0;padding:0}
+.pts li{display:flex;gap:9px;padding:6px 0;border-bottom:1px dashed var(--bord);font-size:13px}
+.pts li:last-child{border:0}
+.pts b{min-width:120px}
+.avert{background:var(--lim-l);border-left:3px solid var(--lim);padding:8px 12px;border-radius:5px;margin:6px 0;font-size:13px}
+.info{background:var(--eau-l);border-left:3px solid var(--eau);padding:8px 12px;border-radius:5px;margin:6px 0;font-size:13px}
+.vide{text-align:center;padding:50px 20px;color:var(--txt2)}
+.vide svg{width:64px;height:64px;opacity:.5}
+.formule{font-family:"Cambria Math",Cambria,Georgia,serif;font-size:14.5px;background:var(--surf2);padding:6px 10px;border-radius:6px;display:inline-block;margin:3px 0}
+.barre{height:9px;background:var(--surf2);border-radius:5px;overflow:hidden;position:relative}
+.barre i{position:absolute;left:0;top:0;bottom:0;border-radius:5px}
+.schema svg{width:100%;height:auto;display:block}
+.cases{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.cases button{border:1px solid var(--bord);background:var(--surf);padding:5px 10px;border-radius:20px;cursor:pointer;font-size:12.5px}
+.cases button.actif{background:var(--acc);border-color:var(--acc);color:#fff}
+.lien{background:none;border:0;color:var(--acc);cursor:pointer;padding:0;text-decoration:underline}
+.mode-reduit{background:var(--lim-l);color:var(--lim);padding:6px 18px;font-size:12.5px;border-bottom:1px solid var(--bord)}
+/* Recherche globale / dialogues */
+.voile{position:fixed;inset:0;background:rgba(10,20,15,.45);display:flex;align-items:flex-start;justify-content:center;padding-top:10vh;z-index:1000}
+.dlg{background:var(--surf);border-radius:12px;width:min(560px,92vw);box-shadow:0 20px 60px rgba(0,0,0,.3);padding:16px}
+.dlg h4{margin:0 0 10px}
+.dlg input.q{width:100%;padding:10px 12px;border:1px solid var(--bord);border-radius:8px;font-size:15px;background:var(--surf2)}
+.res-r button{display:block;width:100%;text-align:left;background:none;border:0;padding:8px 10px;border-radius:6px;cursor:pointer}
+.res-r button:hover,.res-r button.sel{background:var(--acc-l)}
+.toasts{position:fixed;right:18px;bottom:40px;display:flex;flex-direction:column;gap:8px;z-index:2000}
+.toast{background:var(--side);color:#fff;padding:9px 14px;border-radius:8px;font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,.25);max-width:380px}
+.demarrage{position:fixed;inset:0;background:var(--side);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;z-index:5000;transition:opacity .4s}
+.demarrage b{font-size:22px;margin-top:14px}.demarrage small{color:#8FA79A;margin-top:4px}
+.ia-rep{white-space:pre-wrap;background:var(--surf2);border:1px solid var(--bord);border-radius:6px;padding:10px;font-size:13px;margin-top:8px}
+#impression{display:none}
+.apercu-fiche table{width:100%;border-collapse:collapse}.apercu-fiche td,.apercu-fiche th{border:1px solid #ccc;padding:3px 6px;font-size:12px}.apercu-fiche h2{color:#1F7A52;font-size:16px}.apercu-fiche .ent{display:flex;justify-content:space-between;border-bottom:2px solid #1F7A52;margin-bottom:8px}
+@media (max-width:1100px){.calc{grid-template-columns:1fr}.g4{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:760px){.side{display:none}.app{grid-template-columns:1fr}.g2,.g3{grid-template-columns:1fr}.recherche{display:none}}
+@media print{
+  body>*:not(#impression){display:none!important}
+  #impression{display:block;color:#000;font-size:11pt}
+  #impression .ent{display:flex;justify-content:space-between;border-bottom:2px solid #1F7A52;padding-bottom:6px;margin-bottom:12px}
+  #impression table{width:100%;border-collapse:collapse;margin:6px 0}
+  #impression td,#impression th{border:1px solid #bbb;padding:4px 6px;font-size:10pt}
+  #impression h2{font-size:14pt;margin:14px 0 6px;color:#1F7A52}
+  #impression svg{max-width:100%}
+  @page{margin:14mm}
+}
+</style>
+</head>
+<body>
+<div class="demarrage" id="demarrage">
+  <svg width="64" height="64" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#1F7A52"/><path d="M12 44h40" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M26 44V24h8l6 20" fill="#fff" opacity=".9"/><path d="M12 30c4-3 8-3 12 0" stroke="#9FD3F5" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M42 36c3 2 6 2 9 0" stroke="#9FD3F5" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
+  <b>La Force du Ruisseau</b><small>Poussée, stabilité et puissance de l’eau</small>
+</div>
+
+<div class="app" id="app">
+  <div class="menus" id="menus"></div>
+  <aside class="side" id="side">
+    <div class="logo"><svg width="30" height="30" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#1F7A52"/><path d="M12 44h40" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M26 44V24h8l6 20" fill="#fff"/><path d="M12 30c4-3 8-3 12 0" stroke="#9FD3F5" stroke-width="4" fill="none" stroke-linecap="round"/></svg><span>La Force du Ruisseau<small>Suite Chantier</small></span></div>
+    <nav id="nav"></nav>
+    <nav class="bas" id="nav-bas"></nav>
+  </aside>
+  <header class="haut">
+    <h1 id="titre">Tableau de bord</h1>
+    <div class="recherche" id="btn-recherche"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Rechercher une étude…<kbd>Ctrl K</kbd></div>
+    <button class="btn" id="btn-export"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v3h16v-3"/></svg>Exporter</button>
+    <button class="btn p" id="btn-nouveau"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>Nouvelle étude</button>
+    <div class="profil" id="profil" title="Profil">DB</div>
+  </header>
+  <div class="zone">
+    <main class="contenu" id="contenu"></main>
+    <aside class="detail" id="detail"><div class="in" id="detail-in"></div></aside>
+  </div>
+  <footer class="etat"><span id="etat-sauv"><i class="pt"></i>Enregistré</span><span id="etat-res">En ligne</span><span id="etat-mode"></span><span class="ver" id="etat-ver"></span></footer>
+</div>
+<div class="toasts" id="toasts"></div>
+<div id="impression"></div>
+
+<script src="lib/three.min.js"></script>
+<script src="calculs.js"></script>
+<script src="metre.js"></script>
+<script src="note.js"></script>
+<script src="plans2d.js"></script>
+<script src="vue3d.js"></script>
+<script src="biblio.js"></script>
+<script src="photos.js"></script>
+<script src="photos-ihm.js"></script>
+<script>
+(function(){
+'use strict';
+var VERSION='2.2.0', SCHEMA=3, CLE='fdr-donnees', CLE_IHM='fdr-ihm';
+var F=window.FDR, fmt=F.fmt;
+var DESK=window.fdrDesk||null;
+/* :root data-theme fourni par la page Claude */
+if(document.documentElement.getAttribute('data-theme')==='dark')document.documentElement.classList.add('sombre');           // fonctions de l'appli installée (absentes dans la page Claude)
+var REDUIT=!DESK;
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function aujourd(){return new Date().toISOString().slice(0,10)}
+if(window.FDR_PHOTOS_IHM_MODULE)FDR_PHOTOS_IHM_MODULE({D:function(){return D},IHM:function(){return IHM},esc:esc,fmt:fmt,toast:toast,voile:voile,confirmer:confirmer,sauver:sauver,aller:aller,etude:etude,scenario:scenario,resultat:resultat,carte2:carte2,imprimer:imprimer,telecharger:telecharger,uid:uid,aujourd:aujourd,ouvrirDetail:ouvrirDetail,fermerDetail:fermerDetail,$:$,$$:$$,F:F,DESK:DESK,REDUIT:REDUIT,VERSION:VERSION,dessiner:function(){dessiner()}});
+function dateFr(d){return d?String(d).split('-').reverse().join('/'):''}
+
+/* ================= Icônes ================= */
+var IC={
+  bord:'<path d="M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-4H4zM14 4v4h6V4z"/>',
+  etudes:'<path d="M4 6h16M4 12h16M4 18h10"/>',
+  calcul:'<path d="M3 20h18"/><path d="M8 20V9h5l4 11"/><path d="M3 12c2-1.5 3.5-1.5 5 0"/>',
+  energie:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+  comparer:'<path d="M6 20V10M12 20V4M18 20v-7"/>',
+  debit:'<path d="M3 8c3-2 6-2 9 0s6 2 9 0M3 14c3-2 6-2 9 0s6 2 9 0M3 20c3-2 6-2 9 0s6 2 9 0"/>',
+  regle:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/>',
+  sauv:'<path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/>',
+  reglages:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1A2 2 0 1 1 4.3 17l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1A2 2 0 1 1 7 4.3l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1A2 2 0 1 1 19.7 7l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+  aide:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 5 .5c0 1.5-2.5 2-2.5 3.5M12 17h.01"/>',
+  replier:'<path d="M15 6l-6 6 6 6"/>',
+  cube:'<path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/>',
+  plan:'<path d="M3 5h18v14H3z"/><path d="M3 15h6v4M14 5v6h7"/>',
+  euro:'<path d="M17 6.5A7 7 0 1 0 17 17.5"/><path d="M4 10h9M4 14h9"/>',
+  photo:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+  livre:'<path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H11v17H5.5A1.5 1.5 0 0 0 4 21.5z"/><path d="M20 4.5A1.5 1.5 0 0 0 18.5 3H13v17h5.5a1.5 1.5 0 0 1 1.5 1.5z"/>',
+  poisson:'<path d="M3 12c3-4 8-6 13-3l5-3v12l-5-3c-5 3-10 1-13-3z"/><circle cx="15" cy="11" r=".6"/>'
+};
+function ico(n,t){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+(t||1.8)+'" stroke-linecap="round" stroke-linejoin="round">'+IC[n]+'</svg>'}
+
+var RUBRIQUES=[
+  {id:'bord',nom:'Tableau de bord',ico:'bord',groupe:'Principal'},
+  {id:'etudes',nom:'Études',ico:'etudes',groupe:'Principal'},
+  {id:'calcul',nom:'Calcul de l’ouvrage',ico:'calcul',groupe:'Principal'},
+  {id:'maquette',nom:'Maquette 3D',ico:'cube',groupe:'Principal'},
+  {id:'plans',nom:'Plans 2D',ico:'plan',groupe:'Principal'},
+  {id:'devis',nom:'Métré et devis',ico:'euro',groupe:'Principal'},
+  {id:'note',nom:'Note de calcul',ico:'regle',groupe:'Principal'},
+  {id:'photos',nom:'Photos du site',ico:'photo',groupe:'Outils'},
+  {id:'debit',nom:'Débits et crue',ico:'debit',groupe:'Outils'},
+  {id:'energie',nom:'Puissance & rentabilité',ico:'energie',groupe:'Outils'},
+  {id:'poissons',nom:'Passage des poissons',ico:'poisson',groupe:'Outils'},
+  {id:'regle',nom:'Réglementation',ico:'regle',groupe:'Outils'},
+  {id:'prix',nom:'Bibliothèque de prix',ico:'etudes',groupe:'Outils'},
+  {id:'biblio',nom:'Bibliothèque d’ouvrages',ico:'livre',groupe:'Outils'}
+];
+var BAS=[{id:'sauvegarde',nom:'Sauvegarde',ico:'sauv'},{id:'reglages',nom:'Réglages',ico:'reglages'},{id:'aide',nom:'Aide et méthodes',ico:'aide'}];
+
+/* ================= Données ================= */
+var D=null, IHM={vue:'bord',sous:'stab',etude:null,cas:0,tri:{col:'date',sens:-1},replie:false,ouverts:[]};
+function exempleDonnees(){
+  var s1=Object.assign(F.scenarioDefaut('gabion'),{nom:'Seuil gabions 1 m'});
+  var s2=Object.assign(F.scenarioDefaut('gabion'),{nom:'Seuil gabions + protection aval',bb:3.5,ancrage:0.6,protectionAval:true});
+  var s3=Object.assign(F.scenarioDefaut('bois'),{nom:'Écran madriers 0,6 m',H:0.6,bb:0.1,bc:0.1,Qc:1});
+  var s4=Object.assign(F.scenarioDefaut('sacs'),{nom:'Batardeau big bags (travaux)',H:0.8,bb:2,bc:0.8,aUp:0.6,Qc:0.6,Qn:0.15});
+  return {version:SCHEMA,app:'La Force du Ruisseau',etudes:[
+    {id:uid(),nom:'Exemple — seuil de ruisseau',chantier:'Exemple à remplacer par un vrai chantier',commune:'',date:aujourd(),notes:'Données d’exemple : ruisseau de 3 m de large, pente 1 %, crue estimée 1,5 m³/s.',scenarios:[s1,s2,s3,s4],actif:0,photos:[],profils:[],visites:[]},
+    exempleRuisseau()
+  ],reglages:{gemini:'',modele:'gemini-2.5-flash',nom:'Didier Beltran',entreprise:'Compagnie des Forestiers',theme:'clair',densite:'confort'}};
+}
+function exempleRuisseau(){
+  var s=Object.assign(F.scenarioDefaut('gabion'),{nom:'Seuil gabions (à dimensionner)',B:2,hBerge:1.5,pente:0.02});
+  var e={id:uid(),nom:'Ruisseau — relevé photo du 03/12/2026',chantier:'Jeu d’essai : photos du site envoyées par Didier',commune:'',date:'2026-12-03',notes:'Photos de reconnaissance : lit à blocs, berges en terre érodées, mimosas, tronc en travers. Dimensions à mesurer sur place (aucune cote encore relevée).',scenarios:[s],actif:0,photos:[],profils:[],visites:[]};
+  if(window.FDR_PHOTOS_EXEMPLES)FDR_PHOTOS_EXEMPLES(e);
+  return e;
+}
+/* Migration : chaque version future ajoute une étape ici ; les anciennes données ne sont jamais perdues */
+function migrer(d){
+  if(!d||typeof d!=='object')return exempleDonnees();
+  if(!d.version)d.version=1;
+  d.etudes=Array.isArray(d.etudes)?d.etudes:[];
+  d.etudes.forEach(function(e){
+    e.id=e.id||uid();e.nom=e.nom||'Étude';e.scenarios=Array.isArray(e.scenarios)&&e.scenarios.length?e.scenarios:[F.scenarioDefaut('gabion')];
+    e.scenarios=e.scenarios.map(function(s){return Object.assign(F.scenarioDefaut(s&&s.type),s||{})});
+    if(!(e.actif>=0&&e.actif<e.scenarios.length))e.actif=0;
+  });
+  if(d.version<2){d.prix=d.prix||null;d.devisOpt=d.devisOpt||null}
+  d.biblio=Object.assign({etat:{},notes:{},ajouts:[]},d.biblio||{});
+  d.etudes.forEach(function(e){if(!Array.isArray(e.photos))e.photos=[];if(!Array.isArray(e.profils))e.profils=[];if(!Array.isArray(e.visites))e.visites=[]});
+  d.reglages=Object.assign({gemini:'',modele:'gemini-2.5-flash',nom:'Didier Beltran',entreprise:'Compagnie des Forestiers',theme:'clair',densite:'confort'},d.reglages||{});
+  d.version=SCHEMA;
+  return d;
+}
+window.FDR_MIGRER=migrer;
+function charger(){
+  try{var t=localStorage.getItem(CLE);D=t?migrer(JSON.parse(t)):exempleDonnees();}catch(e){D=exempleDonnees();}
+  try{Object.assign(IHM,JSON.parse(localStorage.getItem(CLE_IHM)||'{}'));}catch(e){}
+  if(!D.etudes.some(function(e){return e.id===IHM.etude}))IHM.etude=D.etudes[0]?D.etudes[0].id:null;
+}
+var minSauv=null;
+function sauver(){
+  clearTimeout(minSauv);
+  $('#etat-sauv').innerHTML='<i class="pt" style="background:var(--lim)"></i>Enregistrement…';
+  minSauv=setTimeout(function(){
+    try{localStorage.setItem(CLE,JSON.stringify(D));localStorage.setItem(CLE_IHM,JSON.stringify(IHM));
+      $('#etat-sauv').innerHTML='<i class="pt"></i>Enregistré à '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+    }catch(e){$('#etat-sauv').innerHTML='<i class="pt" style="background:var(--ko)"></i>Enregistrement impossible';if(window.Qualite)Qualite.noterErreur('Sauvegarde : '+e.message,'sauver');}
+  },300);
+}
+function etude(){return D.etudes.find(function(e){return e.id===IHM.etude})||null}
+function scenario(){var e=etude();return e?e.scenarios[e.actif]:null}
+
+/* ================= Notifications ================= */
+function toast(t){var d=document.createElement('div');d.className='toast';d.textContent=t;$('#toasts').appendChild(d);setTimeout(function(){d.remove()},3500)}
+
+/* ================= Navigation ================= */
+function dessinerNav(){
+  var h='',g='';
+  RUBRIQUES.forEach(function(r){if(r.groupe!==g){g=r.groupe;h+='<h6>'+g+'</h6>'}h+='<button data-vue="'+r.id+'" class="'+(IHM.vue===r.id?'actif':'')+'" title="'+r.nom+'">'+ico(r.ico)+'<span class="txt">'+r.nom+'</span></button>'});
+  $('#nav').innerHTML=h;
+  $('#nav-bas').innerHTML=BAS.map(function(r){return '<button data-vue="'+r.id+'" class="'+(IHM.vue===r.id?'actif':'')+'" title="'+r.nom+'">'+ico(r.ico)+'<span class="txt">'+r.nom+'</span></button>'}).join('')+
+    '<button id="btn-replier" title="Replier la barre">'+ico('replier')+'<span class="txt">Replier</span></button>';
+  $('#side').classList.toggle('replie',!!IHM.replie);
+}
+function aller(v){if(V3&&v!=='maquette'){V3.detruire();V3=null}IHM.vue=v;fermerDetail();dessiner();sauver();$('#contenu').scrollTop=0}
+
+/* ================= Menus ================= */
+var MENUS=[
+  {nom:'Fichier',items:[['Nouvelle étude','nouvelle','Ctrl+N'],['Nouveau scénario','scenario',''],['-'],['Exporter la fiche PDF','pdf','Ctrl+P'],['Note de calcul','v:note',''],['Devis','v:devis',''],['Plans 2D','v:plans',''],['Maquette 3D','v:maquette',''],['Exporter les résultats (CSV)','csv',''],['-'],['Enregistrer une sauvegarde…','export-json','Ctrl+S'],['Importer une sauvegarde…','import-json','']]},
+  {nom:'Édition',items:[['Dupliquer le scénario','dupliquer',''],['Renommer le scénario','renommer',''],['Supprimer le scénario','suppr-scenario',''],['-'],['Rechercher','recherche','Ctrl+K']]},
+  {nom:'Affichage',items:[['Thème sombre / clair','theme',''],['Densité compacte / confort','densite',''],['Replier la barre latérale','replier','']]},
+  {nom:'Outils',items:[['Photos du site','v:photos',''],['Débits et crue du bassin versant','v:debit',''],['Puissance & rentabilité','v:energie',''],['Passage des poissons','v:poissons',''],['Comparer les scénarios','comparer',''],['Réglementation','v:regle',''],['Bibliothèque d’ouvrages','v:biblio',''],['-'],['Contrôle qualité','qualite','Ctrl+Maj+Q']]},
+  {nom:'Aide',items:[['Aide et méthodes','v:aide',''],['Signaler une erreur','signaler',''],['À propos','apropos','']]}
+];
+function dessinerMenus(){
+  $('#menus').innerHTML=MENUS.map(function(m,i){return '<div data-m="'+i+'"><button>'+m.nom+'</button><div class="menu-l">'+m.items.map(function(it){return it[0]==='-'?'<hr>':'<button data-cmd="'+it[1]+'">'+it[0]+(it[2]?'<kbd>'+it[2]+'</kbd>':'')+'</button>'}).join('')+'</div></div>'}).join('');
+}
+function commande(c){
+  $$('.menus>div').forEach(function(d){d.classList.remove('ouvert')});
+  if(c.indexOf('v:')===0)return aller(c.slice(2));
+  switch(c){
+    case 'nouvelle':return nouvelleEtude();
+    case 'scenario':return nouveauScenario();
+    case 'pdf':return exporterPDF();
+    case 'csv':return exporterCSV();
+    case 'export-json':return exporterJSON();
+    case 'import-json':return importerJSON();
+    case 'dupliquer':return dupliquerScenario();
+    case 'renommer':return renommerScenario();
+    case 'suppr-scenario':return supprimerScenario();
+    case 'recherche':return ouvrirRecherche();
+    case 'theme':D.reglages.theme=D.reglages.theme==='sombre'?'clair':'sombre';appliquerTheme();sauver();return;
+    case 'densite':D.reglages.densite=D.reglages.densite==='compacte'?'confort':'compacte';appliquerTheme();sauver();return;
+    case 'replier':IHM.replie=!IHM.replie;dessinerNav();sauver();return;
+    case 'comparer':IHM.sous='comparer';return aller('calcul');
+    case 'qualite':return window.Qualite&&Qualite.ouvrir();
+    case 'signaler':return window.Qualite&&Qualite.ouvrir('signaler');
+    case 'apropos':return aPropos();
+  }
+}
+function appliquerTheme(){document.documentElement.classList.toggle('sombre',D.reglages.theme==='sombre');document.documentElement.classList.toggle('compact',D.reglages.densite==='compacte')}
+
+/* ================= Actions sur les études ================= */
+function nouvelleEtude(){
+  var e={id:uid(),nom:'Nouvelle étude',chantier:'',commune:'',date:aujourd(),notes:'',scenarios:[Object.assign(F.scenarioDefaut('gabion'),{nom:'Scénario 1'})],actif:0};
+  D.etudes.unshift(e);IHM.etude=e.id;ouvrirOnglet(e.id);sauver();aller('calcul');toast('Étude créée : renseigne le ruisseau puis l’ouvrage.');
+}
+function nouveauScenario(){var e=etude();if(!e)return nouvelleEtude();var s=Object.assign(F.scenarioDefaut(scenario()?scenario().type:'gabion'),{nom:'Scénario '+(e.scenarios.length+1)});
+  var c=scenario();if(c){['B','pente','K','Qn','Qc','module','lit'].forEach(function(k){s[k]=c[k]})}
+  e.scenarios.push(s);e.actif=e.scenarios.length-1;sauver();aller('calcul');toast('Scénario ajouté (même ruisseau).')}
+function dupliquerScenario(){var e=etude(),s=scenario();if(!s)return;var c=JSON.parse(JSON.stringify(s));c.nom=s.nom+' (copie)';e.scenarios.splice(e.actif+1,0,c);e.actif++;sauver();dessiner();toast('Scénario dupliqué.')}
+function renommerScenario(){var s=scenario();if(!s)return;demander('Nom du scénario',s.nom,function(v){if(v){s.nom=v;sauver();dessiner()}})}
+function supprimerScenario(){var e=etude();if(!e)return;if(e.scenarios.length<2)return toast('Une étude garde au moins un scénario.');
+  confirmer('Supprimer le scénario « '+scenario().nom+' » ?',function(){e.scenarios.splice(e.actif,1);e.actif=Math.max(0,e.actif-1);sauver();dessiner();toast('Scénario supprimé.')})}
+function supprimerEtude(id){var e=D.etudes.find(function(x){return x.id===id});if(!e)return;
+  confirmer('Supprimer l’étude « '+e.nom+' » et ses '+e.scenarios.length+' scénario(s) ?',function(){D.etudes=D.etudes.filter(function(x){return x.id!==id});IHM.ouverts=IHM.ouverts.filter(function(x){return x!==id});
+    if(IHM.etude===id)IHM.etude=D.etudes[0]?D.etudes[0].id:null;fermerDetail();sauver();dessiner();toast('Étude supprimée.')})}
+function dupliquerEtude(id){var e=D.etudes.find(function(x){return x.id===id});var c=JSON.parse(JSON.stringify(e));c.id=uid();c.nom=e.nom+' (copie)';c.date=aujourd();D.etudes.unshift(c);sauver();dessiner();toast('Étude dupliquée.')}
+function ouvrirOnglet(id){if(IHM.ouverts.indexOf(id)<0)IHM.ouverts.push(id);if(IHM.ouverts.length>8)IHM.ouverts.shift()}
+function ouvrirEtude(id){IHM.etude=id;ouvrirOnglet(id);sauver();aller('calcul')}
+
+/* ================= Dialogues ================= */
+function voile(html,init){var v=document.createElement('div');v.className='voile';v.innerHTML='<div class="dlg">'+html+'</div>';document.body.appendChild(v);
+  v.addEventListener('mousedown',function(ev){if(ev.target===v)v.remove()});v.addEventListener('keydown',function(ev){if(ev.key==='Escape')v.remove()});if(init)init(v);return v}
+function confirmer(msg,ok){voile('<h4>'+esc(msg)+'</h4><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button class="btn" data-n>Annuler</button><button class="btn p" data-o>Confirmer</button></div>',function(v){
+  $('[data-n]',v).onclick=function(){v.remove()};$('[data-o]',v).onclick=function(){v.remove();ok()};$('[data-o]',v).focus()})}
+function demander(titre,val,ok){voile('<h4>'+esc(titre)+'</h4><input class="q" value="'+esc(val)+'"><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button class="btn" data-n>Annuler</button><button class="btn p" data-o>Valider</button></div>',function(v){
+  var i=$('input',v);i.focus();i.select();var fin=function(){v.remove();ok(i.value.trim())};$('[data-n]',v).onclick=function(){v.remove()};$('[data-o]',v).onclick=fin;i.onkeydown=function(e){if(e.key==='Enter')fin()}})}
+function ouvrirRecherche(){
+  voile('<input class="q" placeholder="Nom d’étude, chantier, commune, scénario…"><div class="res-r" style="margin-top:8px;max-height:50vh;overflow:auto"></div>',function(v){
+    var i=$('input',v),r=$('.res-r',v),sel=0,liste=[];
+    function maj(){var q=i.value.toLowerCase().trim();liste=[];
+      D.etudes.forEach(function(e){var txt=(e.nom+' '+e.chantier+' '+e.commune+' '+e.notes).toLowerCase();
+        if(!q||txt.indexOf(q)>=0)liste.push({t:'📁 '+e.nom,s:e.chantier||e.commune,id:e.id,k:-1});
+        e.scenarios.forEach(function(s,k){if(q&&s.nom.toLowerCase().indexOf(q)>=0)liste.push({t:'↳ '+s.nom,s:e.nom,id:e.id,k:k})})});
+      RUBRIQUES.concat(BAS).forEach(function(x){if(q&&x.nom.toLowerCase().indexOf(q)>=0)liste.push({t:'→ '+x.nom,s:'Rubrique',vue:x.id})});
+      sel=0;r.innerHTML=liste.slice(0,30).map(function(x,j){return '<button data-j="'+j+'" class="'+(j===sel?'sel':'')+'"><b>'+esc(x.t)+'</b> <span class="sous">'+esc(x.s||'')+'</span></button>'}).join('')||'<div class="sous" style="padding:10px">Rien trouvé.</div>'}
+    function choisir(j){var x=liste[j];if(!x)return;v.remove();if(x.vue)return aller(x.vue);if(x.k>=0){var e=D.etudes.find(function(y){return y.id===x.id});e.actif=x.k}ouvrirEtude(x.id)}
+    i.oninput=maj;i.onkeydown=function(ev){if(ev.key==='ArrowDown'){sel=Math.min(liste.length-1,sel+1);maj2()}else if(ev.key==='ArrowUp'){sel=Math.max(0,sel-1);maj2()}else if(ev.key==='Enter')choisir(sel)};
+    function maj2(){$$('button',r).forEach(function(b,j){b.classList.toggle('sel',j===sel)})}
+    r.onclick=function(ev){var b=ev.target.closest('button');if(b)choisir(+b.dataset.j)};maj();i.focus()})
+}
+function aPropos(){voile('<h4>La Force du Ruisseau</h4><p>Version '+VERSION+' — Suite Chantier.<br>Poussée de l’eau, stabilité des seuils et barrages de ruisseau, crue, puissance et micro-centrale.</p><p class="sous">Logiciel de pré-dimensionnement. Tout ouvrage important doit être validé par un bureau d’études.<br>Open source (licence MIT) — github.com/didail84/la-force-du-ruisseau</p><div style="text-align:right"><button class="btn p" data-o>Fermer</button></div>',function(v){$('[data-o]',v).onclick=function(){v.remove()}})}
+
+/* ================= Panneau de détail ================= */
+function ouvrirDetail(html){$('#detail-in').innerHTML=html;$('#detail').classList.add('ouvert')}
+function fermerDetail(){$('#detail').classList.remove('ouvert')}
+
+/* ================= Rendu général ================= */
+function titre(t){$('#titre').textContent=t}
+function dessiner(){
+  dessinerNav();
+  var v=IHM.vue,c=$('#contenu');
+  var r=RUBRIQUES.concat(BAS).find(function(x){return x.id===v})||RUBRIQUES[0];titre(r.nom);
+  try{
+    ({maquette:vueMaquette,plans:vuePlans,devis:vueDevis,note:vueNote,prix:vuePrix,bord:vueBord,etudes:vueEtudes,calcul:vueCalcul,energie:vueEnergie,comparer:function(c){IHM.vue='calcul';IHM.sous='comparer';vueCalcul(c)},debit:vueDebit,poissons:vuePoissons,regle:vueRegle,biblio:vueBiblio,photos:function(c){window.vuePhotos(c)},sauvegarde:vueSauvegarde,reglages:vueReglages,aide:vueAide}[v]||vueBord)(c);
+    aLire(c,v==='calcul'?'calcul:'+IHM.sous:v);
+  }catch(e){c.innerHTML='<div class="avert">Erreur d’affichage : '+esc(e.message)+'. Utilise 🛡 › Signaler une erreur.</div>';if(window.Qualite)Qualite.noterErreur(e.message,'vue '+v);console.error(e)}
+}
+
+/* ---------- Résultats en mémoire (recalcul à chaque modification) ---------- */
+var cache={};
+function resultat(s){var k=JSON.stringify(s);if(!cache[k]){cache[k]=window.fdrCalculer(s);var n=Object.keys(cache);if(n.length>200)delete cache[n[0]]}return cache[k]}
+var NOMS_ETAT={ok:'Conforme',limite:'À surveiller',ko:'Non conforme'};
+function tag(e,t){return '<span class="tag '+e+'">'+(e==='ok'?'✔':e==='limite'?'▲':'✖')+' '+(t||NOMS_ETAT[e])+'</span>'}
+
+/* ================= Tableau de bord ================= */
+function vueBord(c){
+  var nS=0,nb={ok:0,limite:0,ko:0},alertes=[];
+  D.etudes.forEach(function(e){e.scenarios.forEach(function(s){nS++;var R=resultat(s);nb[R.etat]++;if(R.etat==='ko')alertes.push({e:e,s:s,R:R})})});
+  var e=etude(),s=scenario(),R=s?resultat(s):null;
+  var h='<div class="grille g4">'+
+    carteChiffre('Études',D.etudes.length,'en cours')+carteChiffre('Scénarios',nS,'calculés')+
+    carteChiffre('Conformes',nb.ok,'scénarios','var(--ok)')+carteChiffre('À revoir',nb.ko+nb.limite,nb.ko+' non conformes · '+nb.limite+' à surveiller','var(--ko)')+'</div>';
+  h+='<div class="grille g2" style="margin-top:14px">';
+  if(R){var cc=R.cas[1];
+    h+='<div class="carte"><h3>Étude ouverte <span class="aide">'+esc(e.nom)+'</span></h3>'+
+      '<div style="display:flex;gap:10px;align-items:center;margin-bottom:8px"><b>'+esc(s.nom)+'</b>'+tag(R.etat)+'</div>'+
+      '<div class="grille g3">'+mini('Poussée en crue',fmt(cc.Feau/9.81,1)+' t',fmt(cc.Feau,1)+' kN')+mini('Lame de crue',fmt(cc.hd*100,0)+' cm','sur la crête')+mini('Puissance électrique',fmt(R.energie.P*1000,0)+' W',fmt(R.energie.E,0)+' kWh/an')+'</div>'+
+      '<div style="margin-top:12px"><button class="btn p s" data-act="ouvrir">Ouvrir le calcul</button> <button class="btn s" data-act="pdf">Fiche PDF</button></div></div>';
+  }else h+='<div class="carte vide">Aucune étude. <button class="btn p" data-act="nouvelle">Créer une étude</button></div>';
+  h+='<div class="carte"><h3>Alertes</h3>';
+  if(!alertes.length)h+='<div class="sous">Aucun scénario non conforme. 👍</div>';
+  alertes.slice(0,6).forEach(function(a){var p=[];a.R.verdicts.forEach(function(v){v.points.forEach(function(x){if(x.etat==='ko'&&p.indexOf(x.nom)<0)p.push(x.nom)})});
+    h+='<div class="avert" style="cursor:pointer" data-ouvrir="'+a.e.id+'" data-k="'+a.e.scenarios.indexOf(a.s)+'"><b>'+esc(a.s.nom)+'</b> ('+esc(a.e.nom)+') — '+esc(p.join(', '))+'</div>'});
+  var src=window.Qualite?Qualite.sourcesARevoir():[];if(src.length)h+='<div class="info">'+src.length+' source(s) de données à revérifier (🛡 › Sources).</div>';
+  h+='</div></div>';
+  h+='<div class="carte" style="margin-top:14px"><h3>Dernières études</h3>'+tableEtudes(D.etudes.slice(0,6),false)+'</div>';
+  c.innerHTML=h;
+  c.onclick=function(ev){var a=ev.target.closest('[data-act]');if(a){if(a.dataset.act==='ouvrir')aller('calcul');if(a.dataset.act==='pdf')exporterPDF();if(a.dataset.act==='nouvelle')nouvelleEtude();return}
+    var o=ev.target.closest('[data-ouvrir]');if(o){var e2=D.etudes.find(function(x){return x.id===o.dataset.ouvrir});if(o.dataset.k)e2.actif=+o.dataset.k;return ouvrirEtude(e2.id)}
+    var tr=ev.target.closest('tr[data-id]');if(tr)detailEtude(tr.dataset.id)};
+}
+function carteChiffre(t,v,s,coul){return '<div class="carte"><div class="sous">'+t+'</div><div class="chiffre" style="color:'+(coul||'var(--txt)')+'">'+v+'</div><div class="sous">'+s+'</div></div>'}
+function mini(t,v,s){return '<div><div class="sous">'+t+'</div><div style="font-size:18px;font-weight:700">'+v+'</div><div class="sous">'+s+'</div></div>'}
+
+/* ================= Études ================= */
+function tableEtudes(liste,tri){
+  if(!liste.length)return '<div class="vide">Aucune étude pour l’instant.</div>';
+  var cols=[['nom','Étude'],['chantier','Chantier / lieu'],['n','Scénarios'],['etat','Verdict'],['date','Date']];
+  var rows=liste.map(function(e){var et=e.scenarios.map(function(s){return resultat(s).etat});var pire=et.indexOf('ko')>=0?'ko':et.indexOf('limite')>=0?'limite':'ok';
+    return {e:e,nom:e.nom,chantier:(e.chantier||'')+(e.commune?' — '+e.commune:''),n:e.scenarios.length,etat:pire,date:e.date}});
+  if(tri){var t=IHM.tri,o={ok:0,limite:1,ko:2};rows.sort(function(a,b){var x=a[t.col],y=b[t.col];if(t.col==='etat'){x=o[x];y=o[y]}return (x>y?1:x<y?-1:0)*t.sens})}
+  return '<table class="t"><thead><tr>'+cols.map(function(c){return '<th data-tri="'+c[0]+'"'+(c[0]==='n'?' class="n"':'')+'>'+c[1]+(tri&&IHM.tri.col===c[0]?(IHM.tri.sens>0?' ▲':' ▼'):'')+'</th>'}).join('')+'</tr></thead><tbody>'+
+    rows.map(function(r){return '<tr class="cl'+(r.e.id===IHM.etude?' sel':'')+'" data-id="'+r.e.id+'"><td><b>'+esc(r.nom)+'</b></td><td>'+esc(r.chantier)+'</td><td class="n">'+r.n+'</td><td>'+tag(r.etat)+'</td><td>'+dateFr(r.date)+'</td></tr>'}).join('')+'</tbody></table>';
+}
+function vueEtudes(c){
+  c.innerHTML='<div style="display:flex;gap:8px;margin-bottom:12px;align-items:center"><input type="text" class="large" id="filtre" placeholder="Filtrer les études…" style="max-width:320px"><span class="sous" style="margin-left:auto">Clique une ligne pour voir le détail, double-clique pour ouvrir.</span></div><div class="carte" style="padding:0;overflow:auto" id="tab"></div>';
+  var f=$('#filtre');
+  function maj(){var q=f.value.toLowerCase();$('#tab').innerHTML=tableEtudes(D.etudes.filter(function(e){return (e.nom+' '+e.chantier+' '+e.commune).toLowerCase().indexOf(q)>=0}),true)}
+  f.oninput=maj;maj();
+  $('#tab').onclick=function(ev){var th=ev.target.closest('th[data-tri]');if(th){var k=th.dataset.tri;IHM.tri=IHM.tri.col===k?{col:k,sens:-IHM.tri.sens}:{col:k,sens:1};return maj()}
+    var tr=ev.target.closest('tr[data-id]');if(tr){$$('tr.sel',c).forEach(function(x){x.classList.remove('sel')});tr.classList.add('sel');detailEtude(tr.dataset.id)}};
+  $('#tab').ondblclick=function(ev){var tr=ev.target.closest('tr[data-id]');if(tr)ouvrirEtude(tr.dataset.id)};
+}
+function detailEtude(id){
+  var e=D.etudes.find(function(x){return x.id===id});if(!e)return;
+  var h='<div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">'+esc(e.nom)+'</h3><button class="btn s" data-a="fermer">✕</button></div>'+
+    '<div class="sous" style="margin:4px 0 12px">'+esc(e.chantier||'')+(e.commune?' — '+esc(e.commune):'')+' · '+dateFr(e.date)+'</div>';
+  e.scenarios.forEach(function(s){var R=resultat(s);h+='<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--bord)"><span>'+esc(s.nom)+'<br><span class="sous">'+F.TYPES[s.type].nom+' · H '+fmt(s.H,2)+' m</span></span>'+tag(R.etat)+'</div>'});
+  if(e.notes)h+='<p class="sous">'+esc(e.notes)+'</p>';
+  h+='<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:14px"><button class="btn p s" data-a="ouvrir">Ouvrir</button><button class="btn s" data-a="dup">Dupliquer</button><button class="btn s d" data-a="suppr">Supprimer</button></div>';
+  ouvrirDetail(h);
+  $('#detail-in').onclick=function(ev){var b=ev.target.closest('[data-a]');if(!b)return;var a=b.dataset.a;if(a==='fermer')fermerDetail();if(a==='ouvrir')ouvrirEtude(id);if(a==='dup')dupliquerEtude(id);if(a==='suppr')supprimerEtude(id)};
+}
+
+/* ================= Calcul ================= */
+var CHAMPS={
+  ruisseau:[['B','Largeur du lit','m','Largeur au fond du ruisseau'],['pente','Pente du lit','m/m','1 % = 0,01'],['K','Rugosité (Strickler)','','25 à 30 : lit naturel graveleux'],
+    ['Qn','Débit courant','m³/s','Débit habituel (mesure au flotteur)'],['Qc','Débit de crue','m³/s','Crue de projet (ex. décennale) — voir Débits et crue'],['module','Débit moyen annuel (module)','m³/s','Sert à l’énergie et au débit réservé'],['hBerge','Hauteur des berges','m','Du fond du lit au haut de la berge, en amont']],
+  annexes:[['echB','Largeur de l’échancrure','m','Encoche dans la crête (0 = aucune)'],['echP','Profondeur de l’échancrure','m','Concentre les petits débits (poissons)'],['buseD','Diamètre de la buse de vidange','m','0 = aucune'],['buseZ','Hauteur du bas de la buse','m','Au-dessus du fond du lit']],
+  erosion:[['becheAval','Bêche aval','m','Profondeur du parafouille aval'],['tapisAmont','Tapis étanche amont','m','Géomembrane ou argile en amont (longueur)']],
+  erosionEcran:[['fiche','Fiche dans le lit','m','Profondeur des madriers / palplanches sous le fond'],['tapisAmont','Tapis étanche amont','m','Géomembrane ou argile en amont (longueur)']],
+  rangs:[['hRang','Hauteur d’une rangée','m','0,5 ou 1 m pour des gabions'],['muInt','Frottement entre rangées','','≈ 0,7 gabions · 0,5 sacs']],
+  sol2:[['solC','Cohésion c′','kPa','0 sable/gravier · 5–20 limons et argiles'],['solPhi','Angle de frottement φ′','°','Gravier 35 · sable 32 · limon 28'],['solGamma','Poids volumique saturé','kN/m³','≈ 20'],['solK','Perméabilité k','m/s','0 = valeur type selon le lit'],
+    ['epPermeable','Épaisseur perméable','m','Couche où l’eau circule sous l’ouvrage'],['d90','d90 du lit','mm','Taille des gros graviers (affouillement)'],['fruitBerge','Fruit des berges du lit','H/V','0 = lit rectangulaire'],['bergePente','Pente du talus de berge','H/V','Pour la stabilité (Bishop)']],
+  ouvrage:[['H','Hauteur de l’ouvrage','m','Du fond du lit à la crête'],['L','Longueur de crête','m','Largeur sur laquelle l’eau déverse'],['bc','Largeur en crête','m','Épaisseur en haut'],['bb','Largeur à la base','m','Épaisseur au pied (amont → aval)'],
+    ['aUp','Fruit amont','m','Décalage horizontal du parement amont (0 = vertical)'],['gamma','Poids volumique','kN/m³','Matériau en place'],['Cd','Coefficient du seuil','','0,35 seuil épais · 0,42 seuil mince']],
+  sol:[['mu','Frottement à la base','','tan φ du contact : 0,5 à 0,7'],['ancrage','Encastrement (bêche)','m','Profondeur de la base dans le lit'],['sigmaAdm','Portance admissible du sol','kPa','Gravier ≈ 200 · limon ≈ 100'],['cU','Coefficient de sous-pression','','1 = sans drainage · 0,5 = avec bêche/drain'],
+    ['hs','Sédiments déposés en amont','m','0 au début, jusqu’à H quand le seuil est comblé'],['phi','Angle de frottement des sédiments','°','≈ 30° pour des graviers']],
+  ecran:[['pieuD','Diamètre des pieux','m','Pieux ronds bois'],['entraxe','Entraxe des pieux','m',''],['epMadrier','Épaisseur des madriers','m','Ex. 0,075 m'],['hMadrier','Hauteur d’un madrier','m','Ex. 0,20 m'],['fmk','Résistance du bois (fm,k)','MPa','C24 = 24 MPa (EN 338)']],
+  secu:[['fsNormal','Coefficient visé (débit courant)','',''],['fsCrue','Coefficient visé (crue)','','']]
+};
+function champ(s,c){var v=s[c[0]];return '<div class="ch"><label for="f-'+c[0]+'">'+c[1]+(c[3]?'<i>'+c[3]+'</i>':'')+'</label><div class="u"><input id="f-'+c[0]+'" data-k="'+c[0]+'" type="number" step="any" value="'+(v==null?'':v)+'">'+(c[2]?'<span>'+c[2]+'</span>':'')+'</div></div>'}
+function champS(s,c){return champ(s,c).replace('data-k=','data-s=').replace('id="f-','id="s-').replace('for="f-','for="s-')}
+/* Saisie d'un champ de scénario (data-s) avec réaffichage différé et focus conservé */
+function saisieS(c,redessin){return function(ev){var t=ev.target,k=t.dataset.s,m=t.dataset.m;if(k==null&&m==null)return;var sc=scenario();if(!sc)return;
+  if(t.tagName==='SELECT'){sc[k]=t.value;sauver();return redessin()}
+  var v=t.value===''?NaN:Number(t.value);t.classList.toggle('err',!isFinite(v)||v<0);if(!isFinite(v)||v<0)return;
+  if(m!=null){if(!sc.debitsMois)sc.debitsMois=F.MOIS.map(function(){return sc.module});sc.debitsMois[+m]=v}else sc[k]=v;
+  sauver();clearTimeout(c._t);c._t=setTimeout(function(){var f=document.activeElement&&document.activeElement.id;redessin();if(f&&document.getElementById(f)){var el=document.getElementById(f);el.focus();try{var n=el.value.length;el.setSelectionRange(n,n)}catch(e){}}},600)}}
+function vueCalcul(c){
+  var e=etude();if(!e){c.innerHTML='<div class="vide">'+ico('calcul')+'<p>Aucune étude ouverte.</p><button class="btn p" id="nv">Créer une étude</button></div>';$('#nv').onclick=nouvelleEtude;return}
+  ouvrirOnglet(e.id);
+  var s=scenario(),T=F.TYPES[s.type];
+  var h='<div class="onglets" id="ong-etudes">'+IHM.ouverts.map(function(id){var x=D.etudes.find(function(y){return y.id===id});return x?'<button data-et="'+id+'" class="'+(id===e.id?'actif':'')+'">📁 '+esc(x.nom)+'<span class="x" data-ferme="'+id+'">✕</span></button>':''}).join('')+'</div>';
+  h+='<div class="carte" style="margin-bottom:14px"><div style="display:grid;grid-template-columns:2fr 2fr 1fr;gap:10px">'+
+    '<div><div class="sous">Nom de l’étude</div><input type="text" class="large" data-e="nom" value="'+esc(e.nom)+'"></div>'+
+    '<div><div class="sous">Chantier / lieu</div><input type="text" class="large" data-e="chantier" value="'+esc(e.chantier)+'"></div>'+
+    '<div><div class="sous">Commune</div><input type="text" class="large" data-e="commune" value="'+esc(e.commune)+'"></div></div>'+
+    '<div style="display:flex;gap:6px;align-items:center;margin-top:10px;flex-wrap:wrap"><span class="sous">Scénarios :</span>'+
+    e.scenarios.map(function(x,k){return '<button class="btn s'+(k===e.actif?' p':'')+'" data-sc="'+k+'">'+esc(x.nom)+' '+(k===e.actif?'':tagMini(resultat(x).etat))+'</button>'}).join('')+
+    '<button class="btn s" data-a="nouveau">+ Scénario</button><button class="btn s" data-a="dup">Dupliquer</button><button class="btn s" data-a="ren">Renommer</button><button class="btn s d" data-a="sup">Supprimer</button></div></div>';
+  h+='<div class="calc"><div id="form">';
+  h+='<fieldset><legend>Type d’ouvrage</legend><div class="ch"><label>Ouvrage<i>'+esc(T.aide)+'</i></label><select data-k="type">'+Object.keys(F.TYPES).map(function(k){return '<option value="'+k+'"'+(k===s.type?' selected':'')+'>'+F.TYPES[k].nom+'</option>'}).join('')+'</select></div></fieldset>';
+  h+='<fieldset><legend>Le ruisseau</legend>'+CHAMPS.ruisseau.map(function(x){return champ(s,x)}).join('')+
+    '<div class="ch"><label>Nature du lit à l’aval<i>Pour le risque d’affouillement</i></label><select data-k="lit">'+Object.keys(F.LITS).map(function(k){return '<option value="'+k+'"'+(k===s.lit?' selected':'')+'>'+F.LITS[k].nom+'</option>'}).join('')+'</select></div>'+
+    '<div style="text-align:right"><button class="lien" data-a="flotteur">Mesurer le débit au flotteur →</button></div></fieldset>';
+  h+='<fieldset><legend>L’ouvrage</legend>'+CHAMPS.ouvrage.filter(function(x){return T.famille==='poids'||['H','L','Cd'].indexOf(x[0])>=0}).map(function(x){return champ(s,x)}).join('')+'</fieldset>';
+  if(T.famille==='poids')h+='<fieldset><legend>Sol, sous-pression et sédiments</legend>'+CHAMPS.sol.map(function(x){return champ(s,x)}).join('')+'</fieldset>';
+  else h+='<fieldset><legend>Écran, pieux et madriers</legend>'+CHAMPS.ecran.map(function(x){return champ(s,x)}).join('')+champ(s,CHAMPS.sol[4])+champ(s,CHAMPS.sol[5])+'</fieldset>';
+  h+='<fieldset><legend>Sol de fondation et berges</legend>'+CHAMPS.sol2.map(function(x){return champ(s,x)}).join('')+'</fieldset>';
+  h+='<fieldset><legend>Actions accidentelles</legend><div class="ch"><label>Zone de sismicité<i>Carte réglementaire (1 très faible … 5 forte)</i></label><select data-k="zoneSismique">'+[1,2,3,4,5].map(function(z){return '<option value="'+z+'"'+(s.zoneSismique==z?' selected':'')+'>Zone '+z+'</option>'}).join('')+'</select></div>'+champ(s,['solS','Coefficient de sol S','','1,0 rocher · 1,2 à 1,6 sols meubles'])+
+    '<div class="ch case"><label for="f-emb">Embâcle en crue<i>Choc de tronc ou radeau de branches</i></label><input id="f-emb" type="checkbox" data-k="embacle"'+(s.embacle?' checked':'')+'></div>'+(s.embacle?champ(s,['troncD','Diamètre du tronc','m',''])+champ(s,['troncL','Longueur du tronc','m','']):'')+'</fieldset>';
+  h+='<fieldset><legend>Ouvrages annexes</legend>'+CHAMPS.annexes.map(function(x){return champ(s,x)}).join('')+
+    '<div class="ch case"><label for="f-buse">Buse de vidange ouverte<i>Pendant les calculs de débit</i></label><input id="f-buse" type="checkbox" data-k="buseOuverte"'+(s.buseOuverte?' checked':'')+'></div></fieldset>';
+  h+='<fieldset><legend>Érosion interne (renard)</legend>'+(T.famille==='poids'?CHAMPS.erosion:CHAMPS.erosionEcran).map(function(x){return champ(s,x)}).join('')+'</fieldset>';
+  if(T.rangs)h+='<fieldset><legend>Coupes horizontales (rangée par rangée)</legend>'+CHAMPS.rangs.map(function(x){return champ(s,x)}).join('')+'</fieldset>';
+  h+='<fieldset><legend>Eau à l’aval</legend><div class="ch"><label>Niveau aval</label><select data-k="modeAval"><option value="auto"'+(s.modeAval==='auto'?' selected':'')+'>Calculé (hauteur normale)</option><option value="saisi"'+(s.modeAval==='saisi'?' selected':'')+'>Saisi</option><option value="aucun"'+(s.modeAval==='aucun'?' selected':'')+'>Pas d’eau à l’aval</option></select></div>'+
+    (s.modeAval==='saisi'?champ(s,['hAval','Hauteur d’eau aval','m','']):'')+
+    '<div class="ch case"><label for="f-prot">Protection aval prévue<i>Radier ou fosse de dissipation en enrochement</i></label><input id="f-prot" type="checkbox" data-k="protectionAval"'+(s.protectionAval?' checked':'')+'></div></fieldset>';
+  h+='<fieldset><legend>Sécurité visée</legend>'+CHAMPS.secu.map(function(x){return champ(s,x)}).join('')+'<div class="ch case"><label for="f-ec7">Vérification Eurocode 7<i>Incluse dans le verdict</i></label><input id="f-ec7" type="checkbox" data-k="ec7"'+(s.ec7?' checked':'')+'></div><div class="ch"><label>Approche de calcul</label><select data-k="approcheEC7"><option value="DA1"'+(s.approcheEC7==='DA1'?' selected':'')+'>Approche 1</option><option value="DA2"'+(s.approcheEC7==='DA2'?' selected':'')+'>Approche 2 (France)</option><option value="DA3"'+(s.approcheEC7==='DA3'?' selected':'')+'>Approche 3</option></select></div><div class="sous">Valeurs usuelles de pré-dimensionnement : 1,5 en situation normale, 1,3 en crue.</div></fieldset>';
+  h+='</div><div id="resultats"></div></div>';
+  c.innerHTML=h;
+  dessinerResultats();
+  c.oninput=function(ev){var t=ev.target;
+    if(t.dataset.e){e[t.dataset.e]=t.value;sauver();return}
+    if(t.dataset.k&&t.type==='number'){var v=t.value===''?NaN:Number(t.value);t.classList.toggle('err',!isFinite(v)||v<0&&t.dataset.k!=='hs');if(!isFinite(v))return;s[t.dataset.k]=v;sauver();dessinerResultats()}};
+  c.onchange=function(ev){var t=ev.target;if(!t.dataset.k)return;
+    if(t.type==='checkbox')s[t.dataset.k]=t.checked;else if(t.tagName==='SELECT')s[t.dataset.k]=t.dataset.k==='zoneSismique'?+t.value:t.value;else return;
+    if(t.dataset.k==='type'){var d=F.scenarioDefaut(t.value);['gamma','mu','cU','Cd','ancrage','aUp'].forEach(function(k){s[k]=d[k]});if(F.TYPES[t.value].famille==='ecran'){s.bb=Math.max(0.1,Math.min(s.bb,0.2));s.bc=s.bb}else if(s.bb<0.5){s.bb=Math.max(1.5,s.H*2);s.bc=Math.max(0.5,s.H*0.6)}toast('Valeurs du matériau « '+F.TYPES[t.value].nom+' » appliquées.')}
+    sauver();if(t.tagName==='SELECT'||t.dataset.k==='embacle')dessiner();else dessinerResultats()};
+  c.onclick=function(ev){
+    var b=ev.target.closest('[data-ferme]');if(b){ev.stopPropagation();var id=b.dataset.ferme;IHM.ouverts=IHM.ouverts.filter(function(x){return x!==id});if(IHM.etude===id){IHM.etude=IHM.ouverts[IHM.ouverts.length-1]||null}sauver();return IHM.etude?dessiner():aller('etudes')}
+    var o=ev.target.closest('[data-et]');if(o){IHM.etude=o.dataset.et;sauver();return dessiner()}
+    var sc=ev.target.closest('[data-sc]');if(sc){e.actif=+sc.dataset.sc;sauver();return dessiner()}
+    var cs=ev.target.closest('[data-cas]');if(cs){IHM.cas=+cs.dataset.cas;return dessinerResultats()}
+    var so=ev.target.closest('[data-sous]');if(so){IHM.sous=so.dataset.sous;sauver();return dessinerResultats()}
+    var a=ev.target.closest('[data-a]');if(!a)return;
+    ({nouveau:nouveauScenario,dup:dupliquerScenario,ren:renommerScenario,sup:supprimerScenario,flotteur:function(){aller('debit')},pdf:exporterPDF,ia:demanderIA,
+      fiab:function(){toast('Analyse de fiabilité en cours…');setTimeout(function(){FIAB[JSON.stringify(s)]={sens:F.sensibilite(s),mc:F.monteCarlo(s,2000,20261203)};dessinerResultats()},30)}}[a.dataset.a]||function(){})()};
+}
+function tagMini(e){return '<span style="color:var(--'+(e==='ok'?'ok':e==='limite'?'lim':'ko')+')">●</span>'}
+var SOUS=[['stab','Stabilité'],['sol','Sol et berges'],['ecran','Écran (Blum)'],['ligne','Ligne d’eau amont'],['aval','Protection aval'],['erosion','Infiltration'],['rangs','Rangée par rangée'],['accid','Accidentel'],['ec7','Eurocode 7'],['fiab','Fiabilité'],['comparer','Comparer']];
+function dessinerResultats(){
+  var s=scenario(),R=resultat(s);
+  var sous=IHM.sous||'stab';if(sous==='rangs'&&!R.type.rangs)sous='stab';
+  if(sous==='ecran'&&R.type.famille!=='ecran')sous='stab';
+  var tete='<div class="onglets">'+SOUS.filter(function(x){return (x[0]!=='rangs'||R.type.rangs)&&(x[0]!=='ecran'||R.type.famille==='ecran')&&(x[0]!=='ec7'||R.type.famille==='poids')}).map(function(x){return '<button data-sous="'+x[0]+'" class="'+(x[0]===sous?'actif':'')+'">'+x[1]+'</button>'}).join('')+'</div>';
+  if(sous==='stab')return dessinerStab(tete);
+  var z=$('#resultats');
+  var h=tete+'<div class="bandeau '+R.etat+'">'+tag(R.etat)+'<span>'+esc(s.nom)+'</span><span style="margin-left:auto;display:flex;gap:6px"><button class="btn s" data-a="pdf">Fiche PDF</button></span></div>';
+  if(sous==='ligne')h+=blocLigne(R);
+  if(sous==='aval')h+=blocAval(R);
+  if(sous==='erosion')h+=blocInfiltration(R);
+  if(sous==='sol')h+=blocSol(R);
+  if(sous==='ecran')h+=blocEcran(R);
+  if(sous==='accid')h+=blocAccid(R);
+  if(sous==='ec7')h+=blocEC7(R);
+  if(sous==='fiab')h+=blocFiab(R);
+  if(sous==='rangs')h+=blocRangs(R);
+  if(sous==='comparer'){z.innerHTML=h+'<div id="cmp"></div>';vueComparer($('#cmp'),true);return}
+  z.innerHTML=h;
+}
+function dessinerStab(tete){
+  var s=scenario(),R=resultat(s),k=Math.min(IHM.cas||0,2),r=R.cas[k],v=R.verdicts[k];
+  var h=tete+'<div class="bandeau '+R.etat+'">'+tag(R.etat)+'<span>'+(R.etat==='ok'?'Les trois cas de charge et les vérifications complémentaires sont bons.':R.etat==='limite'?'Ouvrage stable, mais un ou plusieurs points sont à surveiller.':'Au moins un cas de charge n’est pas vérifié : modifie l’ouvrage (base plus large, ancrage, drainage…).')+'</span>'+
+    '<span style="margin-left:auto;display:flex;gap:6px"><button class="btn s" data-a="pdf">Fiche PDF</button><button class="btn s" data-a="ia">🤖 Conseil IA</button></span></div>';
+  h+='<div class="cases">'+R.cas.map(function(x,j){return '<button data-cas="'+j+'" class="'+(j===k?'actif':'')+'">'+esc(x.libelle)+' '+tagMini(R.verdicts[j].etat)+'</button>'}).join('')+'</div>';
+  h+='<div class="carte schema">'+schema(R,k)+'</div>';
+  h+='<div class="grille g3" style="margin-top:12px">'+
+    carte2('Poussée de l’eau',fmt(r.Feau,1)+' kN','≈ '+fmt(r.Feau/9.81,2)+' t · à '+fmt(r.zEau,2)+' m du fond')+
+    carte2('Niveau amont',fmt(r.Hup,2)+' m','lame sur la crête '+fmt(r.hd*100,0)+' cm · aval '+fmt(r.hav,2)+' m')+
+    carte2('Puissance de la chute',fmt(r.Pchute,2)+' kW',fmt(r.PchuteParM,2)+' kW par m de crête · '+fmt(r.chute,2)+' m de chute')+'</div>';
+  h+='<div class="carte" style="margin-top:12px"><h3>Vérifications — '+esc(r.libelle)+' '+tag(v.etat)+'</h3><ul class="pts">'+v.points.map(function(p){return '<li>'+tag(p.etat,' ')+'<b>'+esc(p.nom)+'</b><span>'+esc(p.txt)+'</span></li>'}).join('')+'</ul></div>';
+  h+='<div class="carte" style="margin-top:12px"><h3>Vérifications complémentaires '+tag(R.etatComplements)+'</h3><ul class="pts">'+R.complements.map(function(p){return '<li>'+tag(p.etat,' ')+'<b>'+esc(p.nom)+'</b><span>'+esc(p.txt)+'</span></li>'}).join('')+'</ul></div>';
+  h+='<div class="carte" style="margin-top:12px"><h3>Détail des efforts <span class="aide">par cas de charge</span></h3>'+tableCas(R)+'</div>';
+  if(R.avertissements.length)h+='<div style="margin-top:12px">'+R.avertissements.map(function(a){return '<div class="avert">'+esc(a)+'</div>'}).join('')+'</div>';
+  h+='<div class="info" style="margin-top:12px">Pré-dimensionnement '+(window.Qualite?Qualite.badge('source',{origine:'Hydrostatique, Rankine, formule de seuil, Manning-Strickler, EC5'}):'')+' — fais valider tout ouvrage important (hauteur &gt; 1 m, habitations à l’aval) par un bureau d’études.</div><div id="ia-zone"></div>';
+  $('#resultats').innerHTML=h;
+}
+/* ---------- 1.1 : ligne d'eau amont ---------- */
+function blocLigne(R){
+  var s=R.s,h='';
+  [0,1].forEach(function(k){var l=R.lignes[k],c=R.cas[k];
+    h+='<div class="carte" style="margin-bottom:12px"><h3>'+esc(c.libelle)+' — '+fmt(c.Q,3)+' m³/s '+(l.depasse!=null?tag('limite','Débordement'):tag('ok','Dans les berges'))+'</h3>'+
+      '<div class="grille g4">'+mini('Remous',fmt(l.longueur,0)+' m','eau surélevée en amont')+mini('Hauteur au barrage',fmt(c.Hup,2)+' m','normale sans ouvrage '+fmt(l.hn,2)+' m')+mini('Hauteur critique',fmt(l.hc,2)+' m',l.torrentiel?'écoulement torrentiel':'écoulement fluvial')+mini('Berges',fmt(s.hBerge,2)+' m',l.depasse!=null?'débordement sur '+fmt(l.debordeLong,0)+' m':'pas de débordement')+'</div>'+
+      '<div class="schema" style="margin-top:10px">'+profilLigne(l,s)+'</div></div>'});
+  h+='<div class="info">Calcul pas à pas de la courbe de remous (lit rectangulaire, Manning-Strickler) '+(window.Qualite?Qualite.badge('source',{origine:'Hydraulique à surface libre'}):'')+'. Contrôle rapide : la retenue atteint la cote du lit à environ '+fmt(R.lignes[0].estimationSimple,0)+' m (surélévation / pente).</div>';
+  return h;
+}
+function profilLigne(l,s){
+  var W=760,Hh=230,ml=50,mr=20,mt=20,mb=34,pts=l.pts;if(!pts.length)return '';
+  var Lx=Math.max(pts[pts.length-1].d,5),zmax=Math.max(pts[0].z,s.pente*Lx+s.hBerge,s.H)*1.1;
+  var X=function(d){return W-mr-(d/Lx)*(W-ml-mr)},Y=function(z){return mt+(1-z/zmax)*(Hh-mt-mb)};
+  var o='<svg viewBox="0 0 '+W+' '+Hh+'" xmlns="http://www.w3.org/2000/svg" font-size="11" font-family="Inter,Segoe UI,Arial">';
+  o+='<path d="M'+X(0)+' '+Y(0)+' L'+X(Lx)+' '+Y(s.pente*Lx)+' L'+X(Lx)+' '+Hh+' L'+X(0)+' '+Hh+'Z" fill="#C9B48F" opacity=".5"/>';
+  o+='<path d="M'+pts.map(function(p){return X(p.d)+' '+Y(p.z)}).join(' L')+' L'+X(pts[pts.length-1].d)+' '+Y(s.pente*pts[pts.length-1].d)+' L'+X(0)+' '+Y(0)+'Z" fill="rgba(59,130,196,.25)"/>';
+  o+='<path d="M'+pts.map(function(p){return X(p.d)+' '+Y(p.z)}).join(' L')+'" stroke="#3B82C4" stroke-width="2" fill="none"/>';
+  o+='<line x1="'+X(0)+'" y1="'+Y(s.hBerge)+'" x2="'+X(Lx)+'" y2="'+Y(s.pente*Lx+s.hBerge)+'" stroke="#9C7B55" stroke-dasharray="6 4"/><text x="'+(X(Lx)+4)+'" y="'+(Y(s.pente*Lx+s.hBerge)-5)+'" fill="#9C7B55">haut des berges</text>';
+  o+='<line x1="'+X(Lx)+'" y1="'+Y(s.pente*Lx+(l.hn||0))+'" x2="'+X(0)+'" y2="'+Y(l.hn||0)+'" stroke="#3B82C4" stroke-dasharray="2 4" opacity=".8"/>';
+  o+='<rect x="'+(X(0)-6)+'" y="'+Y(s.H)+'" width="8" height="'+(Y(0)-Y(s.H))+'" fill="#8C8F86"/>';
+  o+='<text x="'+(X(0)-8)+'" y="'+(Y(s.H)-6)+'" text-anchor="end" fill="#555">ouvrage</text>';
+  o+='<text x="'+ml+'" y="'+(Hh-8)+'" fill="#666">← amont · '+fmt(Lx,0)+' m</text><text x="'+(W-mr)+'" y="'+(Hh-8)+'" text-anchor="end" fill="#666">0 m</text>';
+  o+='<text x="'+(ml-4)+'" y="'+(Y(zmax*0.9)+4)+'" text-anchor="end" fill="#666">'+fmt(zmax*0.9,1)+' m</text>';
+  return o+'</svg>';
+}
+/* ---------- 1.1 : protection aval ---------- */
+function blocAval(R){
+  var h='',B=function(t,o){return window.Qualite?Qualite.badge(t,o):''};
+  R.cas.forEach(function(c,k){var a=R.aval[k];
+    h+='<div class="carte" style="margin-bottom:12px"><h3>'+esc(c.libelle)+'</h3>';
+    if(!a.utile){h+='<div class="sous">Pas de chute significative : pas de protection particulière.</div></div>';return}
+    h+='<div class="grille g4">'+mini('Vitesse d’arrivée',fmt(a.v1,2)+' m/s','lame '+fmt(a.y1*100,0)+' cm · Froude '+fmt(a.Fr1,1))+mini('Ressaut',fmt(a.y2,2)+' m','hauteur après ressaut (aval actuel '+fmt(c.hav,2)+' m)')+
+      mini('Longueur du radier',fmt(a.Lradier,1)+' m','≈ 6 × hauteur après ressaut')+mini('Fosse de dissipation',a.fosse>0.01?fmt(a.fosse,2)+' m':'inutile',a.ressautRepousse?'le ressaut est repoussé vers l’aval':'le ressaut reste au pied')+'</div>'+
+      '<div class="grille g2" style="margin-top:10px">'+mini('Blocs zone d’impact','Ø '+fmt(a.Dimpact,2)+' m','≈ '+fmt(a.Mimpact,0)+' kg'+(a.Dimpact>0.8?' — préférer un radier béton ou enrochements liaisonnés':''))+mini('Blocs après le ressaut','Ø '+fmt(a.Daval,2)+' m','≈ '+fmt(a.Maval,1)+' kg')+'</div></div>'});
+  h+='<div class="info">Ressaut hydraulique (hauteurs conjuguées de Bélanger) et taille des blocs par la formule d’Isbash (D = v² / (2g · 1,65 · 0,86²)) '+B('source',{origine:'Hydraulique générale, Isbash'})+'. Longueur de radier ≈ 6 fois la hauteur après ressaut '+B('a-confirmer',{origine:'Ordre de grandeur'})+'.</div>';
+  return h;
+}
+/* ---------- 1.1 : érosion interne ---------- */
+function blocErosion(R){
+  var e=R.erosion,s=R.s;
+  var h='<div class="grille g4">'+carte2('Cheminement pondéré',fmt(e.Lw,2)+' m','vertical '+fmt(e.Lv,2)+' m + horizontal '+fmt(e.Lh,2)+' m ÷ 3')+carte2('Nécessaire',fmt(e.besoin,2)+' m','coefficient '+fmt(e.C,1)+' × chute '+fmt(e.chute,2)+' m')+
+    carte2('Taux',e.C>0?fmt(e.taux*100,0)+' %':'—',e.ok?'suffisant':'insuffisant')+carte2('Verdict',e.C===0?'Rocher':e.ok?'Conforme':'À renforcer',e.ok?'pas de risque de renard':'+'+fmt(e.becheSupp,2)+' m de bêche ou +'+fmt(e.tapisSupp,1)+' m de tapis amont')+'</div>';
+  h+='<div class="carte" style="margin-top:12px"><h3>Coefficients de Lane selon le sol</h3><table class="t"><thead><tr><th>Sol du lit</th><th class="n">C</th></tr></thead><tbody>'+Object.keys(F.LITS).map(function(k){return '<tr'+(k===s.lit?' class="sel"':'')+'><td>'+esc(F.LITS[k].nom)+'</td><td class="n">'+(F.LANE[k]?fmt(F.LANE[k],1):'—')+'</td></tr>'}).join('')+'</tbody></table></div>';
+  h+='<div class="info">Règle de Lane : le chemin que l’eau doit parcourir sous l’ouvrage (parcours verticaux + 1/3 des parcours horizontaux) doit être au moins C fois la chute '+(window.Qualite?Qualite.badge('source',{origine:'Lane (1935), méthode du cheminement pondéré'}):'')+'. Un géotextile sous les gabions évite le départ des fines.</div>';
+  return h;
+}
+/* ---------- 1.1 : rangée par rangée ---------- */
+function blocRangs(R){
+  var s=R.s,h='';
+  R.cas.forEach(function(c,k){var vis=k===0?s.fsNormal:s.fsCrue;
+    h+='<div class="carte" style="margin-bottom:12px;overflow:auto"><h3>'+esc(c.libelle)+'</h3><table class="t"><thead><tr><th class="n">Coupe à</th><th class="n">Largeur</th><th class="n">Poids au-dessus</th><th class="n">Poussée</th><th class="n">Glissement</th><th class="n">Renversement</th>'+(s.ec7?'<th class="n">EC7</th>':'')+'<th>Verdict</th></tr></thead><tbody>'+
+      c.rangs.map(function(x){var ok=x.FSg>=vis&&x.FSr>=vis&&x.N>0,lim=x.FSg>=1&&x.FSr>=1;var ec=Math.max(x.ec7g,x.ec7r);return '<tr><td class="n">'+fmt(x.y0,2)+' m</td><td class="n">'+fmt(x.largeur,2)+' m</td><td class="n">'+fmt(x.W,1)+' kN</td><td class="n">'+fmt(x.T,1)+' kN</td><td class="n">'+fmt(x.FSg,2)+'</td><td class="n">'+fmt(x.FSr,2)+'</td>'+(s.ec7?'<td class="n">'+fmt(ec*100,0)+' %</td>':'')+'<td>'+tag(ok?'ok':lim?'limite':'ko')+'</td></tr>'}).join('')+'</tbody></table></div>'});
+  h+='<div class="info">Chaque coupe vérifie la partie de l’ouvrage au-dessus d’un joint (frottement entre rangées μ = '+fmt(s.muInt,2)+', sous-pression dans le joint). Pour la résistance du grillage et des agrafes, utilise Gabion Calepin Pro.</div>';
+  return h;
+}
+function carte2(t,v,s){return '<div class="carte"><div class="sous">'+t+'</div><div style="font-size:21px;font-weight:700;margin:3px 0">'+v+'</div><div class="sous">'+s+'</div></div>'}
+function tableCas(R){
+  var P=R.cas[0].famille==='poids';
+  var L=[['Débit','Q',' m³/s',3],['Lame sur la crête','hd',' m',3],['Niveau amont','Hup',' m',2],['Niveau aval','hav',' m',2],['Poussée amont','Feau',' kN',1],['Contre-poussée aval','Faval',' kN',1],['Poussée des sédiments','Fsed',' kN',1],['Effort horizontal résultant','T',' kN',1]];
+  L=L.concat([['Débit par la crête','qcrete',' m³/s',3],['Débit par l’échancrure','qech',' m³/s',3],['Débit par la buse','qbuse',' m³/s',3]]);
+  if(P)L=L.concat([['Poids de l’ouvrage','W',' kN',1],['Poids de l’eau sur les parements','Wv+Wa',' kN',1],['Sous-pression','U',' kN',1],['Butée de la bêche (50 %)','Fp',' kN',1],['Charge verticale nette','N',' kN',1],['Glissement','FSg','',2],['Renversement','FSr','',2],['Excentricité','e',' m',3],['Contrainte au sol maxi','sMax',' kPa',0]].concat(R.s.ec7?[['EC7 glissement (taux)','ec7g','',2],['EC7 renversement (taux)','ec7r','',2]]:[]));
+  else L=L.concat([['Nombre de pieux','nPieux','',0],['Effort par pieu (intermédiaire)','effortPieu',' kN',2],['Moment par pieu au niveau du lit','momentPieu',' kN·m',2],['Moment dans le madrier du bas','Mmadrier',' kN·m',3],['Contrainte de flexion','sigma',' MPa',2],['Résistance de calcul fm,d','fmd',' MPa',2]]);
+  L=L.concat([['Vitesse au pied (estimation)','vPied',' m/s',2],['Puissance de la chute','Pchute',' kW',2]]);
+  function val(r,k){if(k==='Wv+Wa')return (r.Wv||0)+(r.Wa||0);if(k==='qcrete')return r.debits.crete;if(k==='qech')return r.debits.echancrure;if(k==='qbuse')return r.debits.buse;return r[k]}
+  return '<div style="overflow:auto"><table class="t"><thead><tr><th>Grandeur</th>'+R.cas.map(function(c){return '<th class="n">'+esc(c.libelle)+'</th>'}).join('')+'</tr></thead><tbody>'+
+    L.map(function(l){return '<tr><td>'+l[0]+'</td>'+R.cas.map(function(c){return '<td class="n">'+fmt(val(c,l[1]),l[3])+l[2]+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table></div>';
+}
+
+/* ---------- Schéma en coupe (SVG) ---------- */
+function schema(R,k,imp){
+  var s=R.s,r=R.cas[k],P=r.famille==='poids';
+  var Wd=760,Hd=300,ml=150,mr=170,base=235;
+  var larg=Math.max(s.bb,0.15),haut=Math.max(r.Hup,s.H)*1.15+0.1;
+  var sc=Math.min((Wd-ml-mr)/larg,(base-30)/haut);
+  var X=function(x){return ml+x*sc},Y=function(y){return base-y*sc};
+  var col={eau:'#3B82C4',eauL:'rgba(59,130,196,.18)',ouv:P?'#8C8F86':'#A67B4F',sol:'#9C7B55',f:'#C2571A',u:'#6A45A8',w:'#1F7A52'};
+  var o='<svg viewBox="0 0 '+Wd+' '+Hd+'" xmlns="http://www.w3.org/2000/svg" font-family="Inter,Segoe UI,Arial" font-size="12">';
+  o+='<defs><marker id="fl'+(imp?'i':'')+'" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker>'+
+    '<pattern id="hach" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="'+col.sol+'" stroke-width="2" opacity=".45"/></pattern></defs>';
+  var mk='marker-end="url(#fl'+(imp?'i':'')+')"';
+  // sol
+  o+='<rect x="0" y="'+base+'" width="'+Wd+'" height="'+(Hd-base)+'" fill="url(#hach)"/><line x1="0" y1="'+base+'" x2="'+Wd+'" y2="'+base+'" stroke="'+col.sol+'" stroke-width="2"/>';
+  // eau amont
+  var xFace0=X(0),xFaceH=X(Math.min(s.aUp||0,s.bb));
+  o+='<path d="M0 '+Y(r.Hup)+' L'+(P?xFaceH:X(0))+' '+Y(r.Hup)+' L'+(P?xFaceH:X(0))+' '+Y(s.H)+' L'+xFace0+' '+Y(0)+' L0 '+Y(0)+'Z" fill="'+col.eauL+'"/>';
+  o+='<line x1="0" y1="'+Y(r.Hup)+'" x2="'+(P?xFaceH:X(0))+'" y2="'+Y(r.Hup)+'" stroke="'+col.eau+'" stroke-width="2"/>';
+  if(r.hd>0.001)o+='<path d="M'+(P?xFaceH:X(0))+' '+Y(r.Hup)+' Q'+X(s.bb*0.6)+' '+Y(s.H+r.hd*0.6)+' '+X(s.bb)+' '+Y(Math.max(r.hav,s.H*0.2))+'" stroke="'+col.eau+'" stroke-width="2" fill="none" opacity=".7"/>';
+  // eau aval
+  if(r.hav>0.001){var ha=Math.min(r.hav,haut),hf=Math.min(ha,s.H),xTop=P?Math.min(s.aUp+s.bc,s.bb):s.bb,xf=P?s.bb-(s.bb-xTop)*hf/s.H:s.bb;
+    o+='<path d="M'+X(xf)+' '+Y(hf)+(ha>s.H?' L'+X(xTop)+' '+Y(s.H)+' L'+X(xTop)+' '+Y(ha):'')+' L'+Wd+' '+Y(ha)+' L'+Wd+' '+base+' L'+X(s.bb)+' '+base+'Z" fill="'+col.eauL+'"/><line x1="'+X(xf)+'" y1="'+Y(ha)+'" x2="'+Wd+'" y2="'+Y(ha)+'" stroke="'+col.eau+'" stroke-width="2"/>'}
+  // sédiments
+  if(s.hs>0)o+='<path d="M0 '+Y(s.hs)+' L'+X((s.aUp||0)*s.hs/s.H)+' '+Y(s.hs)+' L'+xFace0+' '+Y(0)+' L0 '+Y(0)+'Z" fill="#C9B48F" opacity=".75"/>';
+  // ouvrage
+  if(P){var pts=[[0,0],[s.bb,0],[Math.min(s.aUp+s.bc,s.bb),s.H],[s.aUp,s.H]];o+='<polygon points="'+pts.map(function(p){return X(p[0])+','+Y(p[1])}).join(' ')+'" fill="'+col.ouv+'" stroke="#555" stroke-width="1.5"/>';
+    if(s.type==='gabion')for(var gy=0.5;gy<s.H;gy+=0.5)o+='<line x1="'+X(0)+'" y1="'+Y(gy)+'" x2="'+X(s.bb)+'" y2="'+Y(gy)+'" stroke="#555" stroke-dasharray="3 3" opacity=".6"/>';
+    if(s.ancrage>0)o+='<rect x="'+X(0)+'" y="'+base+'" width="'+Math.max(8,0.4*sc)+'" height="'+(s.ancrage*sc)+'" fill="'+col.ouv+'" stroke="#555" opacity=".85"/>';
+  }else{o+='<rect x="'+X(0)+'" y="'+Y(s.H)+'" width="'+Math.max(6,s.bb*sc)+'" height="'+(s.H*sc)+'" fill="'+col.ouv+'" stroke="#5a3d1f"/><rect x="'+(X(0)+Math.max(6,s.bb*sc)/2-3)+'" y="'+Y(s.H)+'" width="6" height="'+(s.H*sc+40)+'" fill="#6b4a2b"/>'}
+  // échancrure et buse
+  if(s.echB>0&&s.echP>0)o+='<line x1="'+X(P?s.aUp:0)+'" y1="'+Y(s.H-s.echP)+'" x2="'+X(P?Math.min(s.aUp+s.bc,s.bb):s.bb)+'" y2="'+Y(s.H-s.echP)+'" stroke="#fff" stroke-width="2" stroke-dasharray="4 3"/><text x="'+(X(s.bb)+6)+'" y="'+(Y(s.H-s.echP)+4)+'" fill="#555">échancrure</text>';
+  if(s.buseD>0){o+='<circle cx="'+X(s.bb/2)+'" cy="'+Y(s.buseZ+s.buseD/2)+'" r="'+Math.max(4,s.buseD*sc/2)+'" fill="'+(s.buseOuverte?'#9FD3F5':'#333')+'" stroke="#222"/>'}
+  // flèches
+  var zf=Y(r.zEau);o+='<line x1="'+(X(0)-95)+'" y1="'+zf+'" x2="'+(X(0)-4)+'" y2="'+zf+'" stroke="'+col.f+'" stroke-width="3" '+mk+'/><text x="'+(X(0)-98)+'" y="'+(zf-8)+'" fill="'+col.f+'" font-weight="700">Poussée '+fmt(r.Feau,1)+' kN</text>';
+  if(r.Faval>0.05){var za=Y(r.zAval),xa=X(s.bb);o+='<line x1="'+(xa+90)+'" y1="'+za+'" x2="'+(xa+4)+'" y2="'+za+'" stroke="'+col.eau+'" stroke-width="2.5" '+mk+'/><text x="'+(xa+10)+'" y="'+(za-8)+'" fill="'+col.eau+'">Aval '+fmt(r.Faval,1)+' kN</text>'}
+  if(P){var xg=X(r.xg);o+='<line x1="'+xg+'" y1="'+Y(s.H*0.75)+'" x2="'+xg+'" y2="'+(base-6)+'" stroke="'+col.w+'" stroke-width="3" '+mk+'/><text x="'+(xg+6)+'" y="'+(Y(s.H*0.75)+4)+'" fill="#fff" font-weight="700" stroke="#1F7A52" stroke-width=".4">Poids '+fmt(r.W,0)+' kN</text>';
+    if(r.U>0.05){var n=5;for(var i=0;i<=n;i++){var xx=s.bb*i/n,pp=r.p1+(r.p2-r.p1)*i/n,lg=Math.max(4,pp/Math.max(r.p1,1)*38);o+='<line x1="'+X(xx)+'" y1="'+(base+lg+6)+'" x2="'+X(xx)+'" y2="'+(base+3)+'" stroke="'+col.u+'" stroke-width="2" '+mk+'/>'}
+      o+='<text x="'+(X(s.bb)+8)+'" y="'+(base+26)+'" fill="'+col.u+'">Sous-pression '+fmt(r.U,1)+' kN</text>'}}
+  // cotes
+  o+='<line x1="'+(X(0)-120)+'" y1="'+Y(r.Hup)+'" x2="'+(X(0)-120)+'" y2="'+base+'" stroke="#888"/><text x="'+(X(0)-145)+'" y="'+(Y(r.Hup/2)+4)+'" fill="var(--txt2,#555)" transform="rotate(-90 '+(X(0)-138)+' '+Y(r.Hup/2)+')">'+fmt(r.Hup,2)+' m</text>';
+  o+='<text x="10" y="18" fill="'+col.eau+'" font-weight="700">Amont</text><text x="'+(Wd-60)+'" y="18" fill="'+col.eau+'" font-weight="700">Aval →</text>';
+  o+='<text x="'+X(s.bb/2)+'" y="'+(Hd-6)+'" text-anchor="middle" fill="#666">Base '+fmt(s.bb,2)+' m · hauteur '+fmt(s.H,2)+' m · crête '+fmt(s.L,2)+' m de long</text>';
+  return o+'</svg>';
+}
+
+/* ================= Puissance & énergie ================= */
+function vueEnergie(c){
+  var s=scenario();if(!s){c.innerHTML='<div class="vide">Ouvre d’abord une étude.</div>';return}
+  var R=resultat(s),E=R.energie,reg=R.reglementation;
+  var CH=[['module','Débit moyen annuel (module)','m³/s',''],['fracReserve','Part laissée au ruisseau','','Débit réservé : 0,1 = 1/10 du module'],['qEquip','Débit d’équipement de la turbine','m³/s','Débit maxi que la machine avale'],
+    ['rendement','Rendement global','','Turbine + génératrice : 0,5 à 0,8'],['pertes','Pertes de charge','%','Grille, canal, conduite'],['heures','Heures de fonctionnement par an','h','8760 h = toute l’année'],
+    ['aRotor','Surface balayée (hydrolienne)','m²',''],['cp','Coefficient de puissance (hydrolienne)','','0,35 courant ; 0,593 = maximum théorique']];
+  var h='<div class="calc"><div><fieldset><legend>Micro-centrale au fil de l’eau — '+esc(s.nom)+'</legend>'+CH.slice(0,6).map(function(x){return champ(s,x)}).join('')+'</fieldset>'+
+    '<fieldset><legend>Hydrolienne (sans barrage)</legend>'+CH.slice(6).map(function(x){return champ(s,x)}).join('')+'</fieldset>'+
+    '<div class="info">Formule : <span class="formule">P = ρ · g · Q · H · η</span> '+(window.Qualite?Qualite.badge('verifie',{origine:'Physique de base'}):'')+'</div></div><div>';
+  h+='<div class="grille g2">'+carte2('Puissance électrique',fmt(E.P*1000,0)+' W',fmt(E.P,2)+' kW sur la chute du seuil')+carte2('Énergie par an',fmt(E.E,0)+' kWh','pour '+fmt(s.heures,0)+' h de marche')+
+    carte2('Chute nette',fmt(E.Hnette,2)+' m','chute brute '+fmt(E.Hbrute,2)+' m (crête − aval au module)')+carte2('Débit turbiné',fmt(E.qTurb*1000,0)+' L/s','débit réservé '+fmt(E.reserve*1000,0)+' L/s laissé au ruisseau')+'</div>';
+  h+='<div class="carte" style="margin-top:12px"><h3>Machines adaptées '+(window.Qualite?Qualite.badge('a-confirmer',{origine:'Plages usuelles chute/débit, à confirmer avec un fabricant'}):'')+'</h3>'+(E.turbines.length?'<ul>'+E.turbines.map(function(t){return '<li>'+esc(t)+'</li>'}).join('')+'</ul>':'<div class="sous">Aucune machine classique ne correspond à cette chute et à ce débit (chute trop faible ou débit trop petit). Une hydrolienne ou une roue à aubes simple peuvent rester possibles.</div>')+'</div>';
+  h+='<div class="carte" style="margin-top:12px"><h3>Hydrolienne au fil de l’eau</h3><div class="grille g2">'+mini('Vitesse du courant (module)',fmt(E.vModule,2)+' m/s','hauteur normale du lit')+mini('Puissance',fmt(E.Phydrolienne*1000,0)+' W',fmt(E.Ehydrolienne,0)+' kWh/an (50 % du temps)')+'</div><div class="sous" style="margin-top:6px"><span class="formule">P = ½ · ρ · A · v³ · Cp</span> — la puissance dépend du cube de la vitesse : un petit ruisseau lent produit très peu.</div></div>';
+  h+='<div class="carte" style="margin-top:12px"><h3>Puissance brute disponible</h3><div class="sous">Toute l’eau du module tombant de la chute brute, sans pertes : <b>'+fmt(E.Pbrute,2)+' kW</b>. C’est un plafond physique, jamais atteint.</div>'+
+    (reg.reserveOk?'':'<div class="avert">La part laissée au ruisseau est inférieure au plancher légal ('+(reg.fracMin===0.05?'1/20':'1/10')+' du module = '+fmt(reg.reserveMin*1000,0)+' L/s).</div>')+
+    '<div class="avert">Produire de l’électricité sur un cours d’eau demande une autorisation (loi sur l’eau, droit d’eau ou concession) : voir Réglementation.</div></div>';
+  h+='</div></div>';
+  h+=blocRentabilite(s,R);
+  c.innerHTML=h;
+  c.oninput=function(ev){var t=ev.target;if(t.dataset.s!=null||t.dataset.m!=null)return saisieS(c,function(){vueEnergie(c)})(ev);if(!t.dataset.k)return;var v=Number(t.value);t.classList.toggle('err',t.value===''||!isFinite(v)||v<0);if(t.value===''||!isFinite(v))return;s[t.dataset.k]=v;sauver();clearTimeout(c._t);c._t=setTimeout(function(){var f=document.activeElement&&document.activeElement.id;dessiner();if(f&&$('#'+f)){var el=$('#'+f);el.focus();var n=el.value.length;try{el.setSelectionRange(n,n)}catch(e){}}},500)};
+  c.onclick=function(ev){var b=ev.target.closest('[data-a]');if(!b)return;if(b.dataset.a==='mois-module'){s.debitsMois=null;sauver();vueEnergie(c)}if(b.dataset.a==='mois-profil'){var k=[1.6,1.6,1.5,1.3,1.0,0.6,0.35,0.3,0.45,0.8,1.2,1.5],m=k.reduce(function(a,b){return a+b},0)/12;s.debitsMois=k.map(function(x){return Math.round(s.module*x/m*1000)/1000});sauver();vueEnergie(c);toast('Profil saisonnier type appliqué : remplace-le par les débits mensuels réels (HydroPortail).')}};c.onchange=null;
+}
+function blocRentabilite(s,R){
+  var Rt=R.rentabilite,mois=s.debitsMois||F.MOIS.map(function(){return s.module});
+  var CH=[['prixKwh','Prix de vente ou d’économie','€/kWh','Obligation d’achat ou autoconsommation'],['invest','Investissement total','€','Turbine, génératrice, génie civil, raccordement'],['chargesPct','Entretien et assurances','% / an','Du montant investi'],
+    ['duree','Durée d’étude','ans',''],['taux','Taux d’actualisation','%',''],['dispo','Disponibilité','','0,95 = 95 % du temps en marche'],['qMinFrac','Débit minimal de la machine','','Part du débit d’équipement (0,2 = 20 %)']];
+  var h='<h2 style="margin:22px 0 10px;font-size:17px">Rentabilité mois par mois</h2><div class="calc"><div><fieldset><legend>Débits moyens mensuels</legend>'+
+    F.MOIS.map(function(m,k){return '<div class="ch"><label for="m-'+k+'">'+m+'</label><div class="u"><input id="m-'+k+'" data-m="'+k+'" type="number" step="any" value="'+mois[k]+'"><span>m³/s</span></div></div>'}).join('')+
+    '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button class="btn s" data-a="mois-module">Tous = module</button><button class="btn s" data-a="mois-profil">Profil saisonnier type</button></div></fieldset>'+
+    '<fieldset><legend>Économie du projet</legend>'+CH.map(function(x){return champS(s,x)}).join('')+'</fieldset></div><div>';
+  h+='<div class="grille g2">'+carte2('Énergie par an',fmt(Rt.E,0)+' kWh','puissance maxi '+fmt(Rt.Pmax*1000,0)+' W')+carte2('Recette par an',fmt(Rt.recette,0)+' €','charges '+fmt(Rt.charges,0)+' € · net '+fmt(Rt.net,0)+' €')+
+    carte2('Retour sur investissement',isFinite(Rt.retour)?fmt(Rt.retour,1)+' ans':'jamais','retour simple')+carte2('Valeur actuelle nette',fmt(Rt.van,0)+' €','sur '+fmt(s.duree,0)+' ans à '+fmt(s.taux,1)+' %')+'</div>';
+  var mx=Math.max.apply(null,Rt.mois.map(function(m){return m.E}).concat([1]));
+  h+='<div class="carte" style="margin-top:12px"><h3>Production par mois</h3>'+Rt.mois.map(function(m){return '<div style="display:grid;grid-template-columns:52px 1fr 92px;gap:8px;align-items:center;margin:4px 0;font-size:12.5px"><span>'+m.mois+'</span><div class="barre"><i style="width:'+(m.E/mx*100)+'%;background:var(--acc)"></i></div><span class="n" style="text-align:right">'+fmt(m.E,0)+' kWh</span></div>'}).join('')+'</div>';
+  var qx=Math.max.apply(null,Rt.classes.concat([s.qEquip,1e-6]));
+  h+='<div class="carte" style="margin-top:12px"><h3>Débits classés <span class="aide">trait = débit d’équipement</span></h3><div style="display:flex;align-items:flex-end;gap:4px;height:120px;position:relative">'+
+    Rt.classes.map(function(q){return '<div title="'+fmt(q,3)+' m³/s" style="flex:1;height:'+(q/qx*100)+'%;background:var(--eau);border-radius:3px 3px 0 0"></div>'}).join('')+
+    '<div style="position:absolute;left:0;right:0;bottom:'+(s.qEquip/qx*100)+'%;border-top:2px dashed var(--txt)"></div></div><div class="sous" style="margin-top:6px">Les 12 débits mensuels du plus fort au plus faible : la machine tourne à plein quand la barre dépasse le trait ('+fmt(Rt.heuresPleine,0)+' h/an).</div></div>';
+  h+='<div class="info" style="margin-top:12px">Estimation de pré-faisabilité '+(window.Qualite?Qualite.badge('a-confirmer',{origine:'Prix, coûts et débits à confirmer'}):'')+'. Les débits mensuels d’une rivière jaugée proche sont sur HydroPortail (hydro.eaufrance.fr).</div></div></div>';
+  return h;
+}
+
+/* ================= Comparer ================= */
+function vueComparer(c,inline){
+  var e=etude();if(!e){c.innerHTML='<div class="vide">Ouvre d’abord une étude.</div>';return}
+  var Rs=e.scenarios.map(function(s){return resultat(s)});
+  var L=[['Type',function(R){return R.type.nom}],['Hauteur',function(R){return fmt(R.s.H,2)+' m'}],['Base',function(R){return fmt(R.s.bb,2)+' m'}],['Poussée en crue',function(R){return fmt(R.cas[1].Feau,1)+' kN'}],['Lame de crue',function(R){return fmt(R.cas[1].hd*100,0)+' cm'}],
+    ['Glissement (courant / crue)',function(R){return R.cas[0].famille==='poids'?fmt(R.cas[0].FSg,2)+' / '+fmt(Math.min(R.cas[1].FSg,R.cas[2].FSg),2):'—'}],
+    ['Renversement (courant / crue)',function(R){return R.cas[0].famille==='poids'?fmt(R.cas[0].FSr,2)+' / '+fmt(Math.min(R.cas[1].FSr,R.cas[2].FSr),2):'—'}],
+    ['Contrainte au sol maxi',function(R){return R.cas[0].famille==='poids'?fmt(Math.max(R.cas[0].sMax,R.cas[1].sMax,R.cas[2].sMax),0)+' kPa':'—'}],
+    ['Effort par pieu (crue)',function(R){return R.cas[0].famille==='ecran'?fmt(Math.max(R.cas[1].effortPieu,R.cas[2].effortPieu),2)+' kN':'—'}],
+    ['Volume d’ouvrage',function(R){return R.cas[0].famille==='poids'?fmt(R.cas[0].A*R.s.L,2)+' m³':'—'}],
+    ['Remous en crue',function(R){return fmt(R.lignes[1].longueur,0)+' m'+(R.lignes[1].depasse!=null?' ⚠ débordement':'')}],
+    ['Fosse aval (crue)',function(R){return R.aval[1].utile?fmt(R.aval[1].fosse,2)+' m':'—'}],
+    ['Érosion interne',function(R){return R.erosion.C?fmt(R.erosion.taux*100,0)+' %':'—'}],
+    ['Puissance électrique',function(R){return fmt(R.energie.P*1000,0)+' W'}],['Énergie / an (mois par mois)',function(R){return fmt(R.rentabilite.E,0)+' kWh'}],['Verdict',function(R){return tag(R.etat)}]];
+  var h='<div class="carte" style="overflow:auto"><h3>'+esc(e.nom)+' — '+e.scenarios.length+' scénario(s)</h3><table class="t"><thead><tr><th></th>'+e.scenarios.map(function(s,k){return '<th style="cursor:pointer" data-sc="'+k+'">'+esc(s.nom)+'</th>'}).join('')+'</tr></thead><tbody>'+
+    L.map(function(l){return '<tr><td><b>'+l[0]+'</b></td>'+Rs.map(function(R){return '<td>'+l[1](R)+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table></div>';
+  var P=Rs.filter(function(R){return R.cas[0].famille==='poids'});
+  if(P.length){h+='<div class="carte" style="margin-top:14px"><h3>Coefficient de glissement le plus faible <span class="aide">trait = valeur visée en crue</span></h3>';
+    var mx=Math.max(3,Math.max.apply(null,P.map(function(R){return Math.min(R.cas[0].FSg,R.cas[1].FSg,R.cas[2].FSg)})));
+    P.forEach(function(R){var v=Math.min(R.cas[0].FSg,R.cas[1].FSg,R.cas[2].FSg),w=Math.min(100,v/mx*100),cc=v>=R.s.fsCrue?'var(--ok)':v>=1?'var(--lim)':'var(--ko)';
+      h+='<div style="display:grid;grid-template-columns:220px 1fr 60px;gap:10px;align-items:center;margin:8px 0"><span>'+esc(R.s.nom)+'</span><div class="barre"><i style="width:'+w+'%;background:'+cc+'"></i><i style="left:'+(R.s.fsCrue/mx*100)+'%;width:2px;background:var(--txt)"></i></div><b class="n">'+fmt(v,2)+'</b></div>'});
+    h+='</div>'}
+  c.innerHTML=h;if(inline)return;c.onclick=function(ev){var b=ev.target.closest('[data-sc]');if(b){e.actif=+b.dataset.sc;sauver();aller('calcul')}};c.oninput=null;c.onchange=null;
+}
+
+/* ================= Mesure du débit ================= */
+var FLOT={distance:10,temps:20,largeur:2.5,profondeur:0.15,k:0.85};
+function vueDebit(c){
+  var q=F.debitFlotteur(FLOT.distance,FLOT.temps,FLOT.largeur,FLOT.profondeur,FLOT.k);
+  var CH=[['distance','Distance parcourue par le flotteur','m','Ex. 10 m bien droits'],['temps','Temps mesuré','s','Moyenne de 3 essais'],['largeur','Largeur mouillée','m',''],['profondeur','Profondeur moyenne','m','Moyenne de 5 mesures sur la largeur'],['k','Coefficient de vitesse','','0,85 : la surface va plus vite que le fond']];
+  var h='<div class="calc"><div><fieldset><legend>Méthode du flotteur</legend>'+CH.map(function(x){return champ(FLOT,x)}).join('')+'</fieldset>'+
+    '<div class="info">Lâche un objet qui flotte (bouchon, orange) au milieu du courant, chronomètre son passage sur une distance mesurée. <span class="formule">Q = k · (d / t) · largeur · profondeur</span></div></div><div>'+
+    '<div class="grille g2">'+carte2('Débit estimé',fmt(q*1000,0)+' L/s',fmt(q,3)+' m³/s')+carte2('Vitesse de surface',fmt(FLOT.distance/FLOT.temps,2)+' m/s','vitesse moyenne ≈ '+fmt(FLOT.k*FLOT.distance/FLOT.temps,2)+' m/s')+'</div>'+
+    '<div class="carte" style="margin-top:12px"><h3>Utiliser cette mesure</h3>'+(scenario()?'<p class="sous">Dans le scénario « '+esc(scenario().nom)+' » de l’étude « '+esc(etude().nom)+' ».</p><button class="btn p" data-a="qn">Comme débit courant</button> <button class="btn" data-a="mod">Comme débit moyen annuel</button> <button class="btn" data-a="lit">Largeur du lit</button>':'<p class="sous">Ouvre une étude pour y reporter la mesure.</p>')+'</div>'+
+    '<div class="carte" style="margin-top:12px"><h3>Et la crue ?</h3><div class="sous">Le débit de crue ne se mesure pas au flotteur. Sources possibles : la banque HYDRO / hydro.eaufrance.fr (stations de mesure), le syndicat de rivière, la DDT, ou une estimation par les laisses de crue (traces sur les berges) avec la formule de Manning-Strickler : avec une largeur de '+fmt(scenario()?scenario().B:3,2)+' m et la pente du scénario, une hauteur de laisse de crue h donne :</div>'+
+    tableLaisses()+'</div></div></div>'+blocCrueBV()+blocLaminage();
+  c.innerHTML=h;
+  c.oninput=function(ev){var t=ev.target;if(t.dataset.s!=null)return saisieS(c,function(){vueDebit(c)})(ev);if(!t.dataset.k)return;var v=Number(t.value);if(t.value===''||!isFinite(v)||v<0){t.classList.add('err');return}t.classList.remove('err');FLOT[t.dataset.k]=v;clearTimeout(c._t);c._t=setTimeout(function(){var f=document.activeElement&&document.activeElement.id;vueDebit(c);if(f&&$('#'+f)){var el=$('#'+f);el.focus()}},500)};
+  c.onclick=function(ev){var b=ev.target.closest('[data-a]');if(!b)return;var s=scenario();if(!s)return;
+    if(b.dataset.a==='qn'){s.Qn=Math.round(q*1000)/1000;toast('Débit courant = '+fmt(s.Qn,3)+' m³/s')}if(b.dataset.a==='mod'){s.module=Math.round(q*1000)/1000;toast('Module = '+fmt(s.module,3)+' m³/s')}if(b.dataset.a==='lit'){s.B=FLOT.largeur;toast('Largeur du lit = '+fmt(s.B,2)+' m')}
+    var cr=resultat(s).crue;if(b.dataset.a==='crue-r'){s.Qc=Math.round(cr.rationnelle*100)/100;toast('Débit de crue = '+fmt(s.Qc,2)+' m³/s (rationnelle)')}if(b.dataset.a==='crue-c'){s.Qc=Math.round(cr.crupedix*100)/100;toast('Débit de crue = '+fmt(s.Qc,2)+' m³/s (CRUPEDIX)')}
+    sauver();if(/^crue/.test(b.dataset.a))vueDebit(c)};c.onchange=null;
+}
+function blocCrueBV(){
+  var s=scenario();if(!s)return '';var cr=resultat(s).crue,B=function(t,o){return window.Qualite?Qualite.badge(t,o):''};
+  var CH=[['bvS','Surface du bassin versant','km²','Sur Géoportail : outil « mesurer une surface »'],['bvL','Plus long chemin de l’eau','m','Du point le plus éloigné jusqu’à l’ouvrage'],['bvPente','Pente moyenne de ce chemin','m/m','Dénivelé ÷ longueur'],
+    ['bvC','Coefficient de ruissellement','','Forêt 0,1–0,2 · prairie 0,2–0,35 · cultures 0,3–0,5 · urbain 0,6–0,9'],['montanaA','Coefficient de Montana a','','Station Météo-France la plus proche, pluie décennale'],['montanaB','Coefficient de Montana b',''],
+    ['pj10','Pluie journalière décennale','mm','Pj10 (Météo-France, ou cartes SHYREG)'],['crupR','Coefficient régional R (CRUPEDIX)','','Carte CRUPEDIX : de 0,25 à 1,75 selon la région']];
+  return '<h2 style="margin:22px 0 10px;font-size:17px">Crue estimée à partir du bassin versant</h2><div class="calc"><div><fieldset><legend>Bassin versant de « '+esc(s.nom)+' »</legend>'+CH.map(function(x){return champS(s,x)}).join('')+'</fieldset></div><div>'+
+    '<div class="grille g2">'+carte2('Méthode rationnelle',fmt(cr.rationnelle,2)+' m³/s',(cr.rationnelleValide?'bassin de moins de 10 km²':'⚠ bassin trop grand pour cette méthode')+' · tc '+fmt(cr.tc,0)+' min · '+fmt(cr.intensite,0)+' mm/h')+
+    carte2('CRUPEDIX (crue décennale)',fmt(cr.crupedix,2)+' m³/s',cr.crupedixValide?'bassin de 1,4 à 2 000 km²':'⚠ hors du domaine de la méthode (1,4 à 2 000 km²)')+'</div>'+
+    '<div class="carte" style="margin-top:12px"><h3>Utiliser comme débit de crue</h3><p class="sous">Valeur proposée : <b>'+fmt(cr.proposee,2)+' m³/s</b> ('+cr.methodeProposee+'). Débit de crue actuel du scénario : '+fmt(s.Qc,2)+' m³/s.</p><button class="btn p" data-a="crue-c">Prendre CRUPEDIX</button> <button class="btn" data-a="crue-r">Prendre la rationnelle</button></div>'+
+    '<div class="info" style="margin-top:12px"><span class="formule">Q = C · i · A / 3,6</span> avec i = 60 · a · tc<sup>−b</sup> (Montana) et tc de Kirpich '+B('source',{origine:'Méthode rationnelle, Kirpich, Montana'})+'<br><span class="formule">Q10 = R · S<sup>0,8</sup> · (Pj10 / 80)²</span> (CRUPEDIX) '+B('source',{origine:'Méthode CRUPEDIX'})+'<br>La crue centennale est en général nettement plus forte que la décennale : pour un ouvrage à enjeu, demande les valeurs à la DDT ou au syndicat de rivière, ou consulte SHYREG et HydroPortail.</div></div></div>';
+}
+function tableLaisses(){var s=scenario()||F.scenarioDefaut();return '<table class="t" style="margin-top:8px"><thead><tr><th class="n">Hauteur de laisse</th><th class="n">Débit</th><th class="n">Vitesse</th></tr></thead><tbody>'+[0.3,0.5,0.75,1,1.5].map(function(h){var Q=F.debitStrickler(h,s.B,s.pente,s.K);return '<tr><td class="n">'+fmt(h,2)+' m</td><td class="n">'+fmt(Q,2)+' m³/s</td><td class="n">'+fmt(Q/(s.B*h),2)+' m/s</td></tr>'}).join('')+'</tbody></table>'}
+
+/* ================= Passage des poissons ================= */
+function vuePoissons(c){
+  var s=scenario();if(!s){c.innerHTML='<div class="vide">Ouvre d’abord une étude.</div>';return}
+  var R=resultat(s),P=R.poissons,E=P.espece,B=function(t,o){return window.Qualite?Qualite.badge(t,o):''};
+  var CH=[['qPasse','Débit dans la passe','m³/s','Part du débit qui alimente la passe'],['largeurBassin','Largeur des bassins','m',''],['tirantBassin','Profondeur d’eau dans les bassins','m','']];
+  var h='<div class="calc"><div><fieldset><legend>Espèce visée — '+esc(s.nom)+'</legend><div class="ch"><label>Espèce</label><select data-s="espece">'+Object.keys(F.ESPECES).map(function(k){return '<option value="'+k+'"'+(k===s.espece?' selected':'')+'>'+esc(F.ESPECES[k].nom)+'</option>'}).join('')+'</select></div>'+CH.map(function(x){return champS(s,x)}).join('')+'<div class="ch case"><label for="s-passe">Passe prévue dans le projet<i>Ajoutée au métré, aux plans et à la 3D</i></label><input id="s-passe" type="checkbox" data-pp="1"'+(s.passePrevue?' checked':'')+'></div></fieldset>'+
+    '<div class="carte"><h3>Repères pour « '+esc(E.nom)+' » '+B('source',{origine:'Larinier (CSP/ONEMA) ; Weibel, Peter & Schleiss (EPFL)'})+'</h3><ul class="pts"><li><b>Chute entre bassins</b><span>'+fmt(E.dh,2)+' m</span></li><li><b>Puissance dissipée</b><span>≤ '+E.pv+' W/m³</span></li><li><b>Pente de rampe</b><span>≤ '+fmt(E.pente*100,0)+' %</span></li><li><b>Profondeur minimale</b><span>'+fmt(E.tirant,2)+' m</span></li></ul></div></div><div>';
+  h+='<div class="bandeau '+(P.franchissable?'ok':'limite')+'">'+tag(P.franchissable?'ok':'limite',P.franchissable?'Chute faible':'Obstacle à équiper')+'<span>Chute au débit courant : '+fmt(P.chute,2)+' m '+(P.franchissable?'— a priori franchissable si une fosse suffisante existe au pied.':'— supérieure à '+fmt(E.dh,2)+' m : prévoir une passe ou une rampe.')+'</span></div>';
+  h+='<div class="grille g2"><div class="carte"><h3>Passe à bassins successifs</h3><div class="grille g2">'+mini('Chutes',P.nChutes+' × '+fmt(P.dh,2)+' m',P.nbBassins+' bassin(s)')+mini('Volume d’eau par bassin','≥ '+fmt(P.Vmin,2)+' m³','pour ≤ '+E.pv+' W/m³')+mini('Longueur d’un bassin',fmt(P.lgBassin,2)+' m','largeur '+fmt(s.largeurBassin,2)+' m')+mini('Largeur de fente',fmt(P.largeurFente*100,0)+' cm','fente verticale, Cd ≈ 0,75')+'</div>'+
+    '<div class="sous" style="margin-top:8px">Longueur totale ≈ '+fmt(P.longueurPasse,1)+' m, pente moyenne '+fmt(P.penteMoy*100,0)+' %'+(P.penteMoy>0.15?' (au-delà des 10 à 15 % habituels : allonger les bassins)':'')+'.</div></div>'+
+    '<div class="carte"><h3>Rampe en enrochements</h3><div class="grille g2">'+mini('Longueur de rampe',fmt(P.rampeLongueur,1)+' m','pente '+fmt(E.pente*100,0)+' %')+mini('Chute maxi conseillée',fmt(E.chuteRampe,2)+' m',P.rampePossible?'chute compatible':'chute trop forte : fractionner par des bassins de repos')+'</div>'+
+    '<div class="sous" style="margin-top:8px">Une rampe rustique en blocs remplace souvent la passe sur les petits seuils : elle reste à dimensionner (taille des blocs, débit) avec Cassiopée ou un bureau d’études.</div></div></div>';
+  h+='<div class="info" style="margin-top:12px"><span class="formule">Pv = ρ · g · Q · Δh / V</span> — puissance dissipée dans chaque bassin. Les capacités de saut dépendent aussi de la fosse et de la vitesse (protocole ICE de l’OFB). '+B('a-confirmer',{origine:'Pré-dimensionnement : vérification par Cassiopée et la police de l’eau'})+'</div></div></div>';
+  c.innerHTML=h;
+  c.oninput=saisieS(c,function(){vuePoissons(c)});c.onchange=function(ev){if(ev.target.dataset.pp){s.passePrevue=ev.target.checked;sauver();toast(s.passePrevue?'Passe ajoutée au projet.':'Passe retirée du projet.')}};c.onclick=null;
+}
+
+/* ================= Réglementation ================= */
+function vueRegle(c){
+  var s=scenario(),R=s?resultat(s):null,g=R?R.reglementation:null;
+  var B=function(t,o){return window.Qualite?Qualite.badge(t,o):''};
+  var h='';
+  if(g){h+='<div class="grille g3">'+carte2('Différence de niveau au module',fmt(g.deltaNiveau*100,0)+' cm',g.rubrique3110==='A'?'Rubrique 3.1.1.0 : AUTORISATION':g.rubrique3110==='D'?'Rubrique 3.1.1.0 : DÉCLARATION':'Sous le seuil de 20 cm de la rubrique 3.1.1.0 (2°)')+
+    carte2('Classe de barrage',g.classe==='non classé'?'Non classé':'Classe '+g.classe,'H = '+fmt(s.H,2)+' m · volume retenu ≈ '+fmt(g.volume,0)+' m³ · H²√V = '+fmt(g.K,3))+
+    carte2('Débit réservé minimum',fmt(g.reserveMin*1000,0)+' L/s',(g.fracMin===0.05?'1/20':'1/10')+' du module ('+fmt(s.module,3)+' m³/s)')+'</div>';
+    h+='<div class="carte" style="margin-top:12px"><h3>Volume de la retenue</h3><div class="sous">Estimé à '+fmt(g.volumeEstime,0)+' m³ (eau remontant jusqu’à H / pente = '+fmt(s.H/s.pente,0)+' m en amont). Tu peux saisir le vrai volume :</div>'+
+      '<div class="ch" style="max-width:520px"><label>Volume retenu (vide = estimation)</label><div class="u"><input type="number" step="any" data-k="volume" value="'+(s.volume==null?'':s.volume)+'"><span>m³</span></div></div>'+
+      '<div class="ch case" style="max-width:520px"><label>Habitations à moins de 400 m à l’aval</label><input type="checkbox" data-k="habitations"'+(s.habitations?' checked':'')+'></div></div>';}
+  h+='<div class="carte" style="margin-top:12px"><h3>Rappels '+B('source',{origine:'Code de l’environnement',date:'2026-12-03'})+'</h3>'+
+    '<p><b>Rubrique 3.1.1.0 (nomenclature loi sur l’eau, art. R214-1)</b> — ouvrage dans le lit mineur constituant :<br>1° un obstacle à l’écoulement des crues : <b>autorisation</b> ;<br>2° un obstacle à la continuité écologique : différence de niveau ≥ 50 cm au débit moyen annuel → <b>autorisation</b> ; entre 20 et 50 cm → <b>déclaration</b>.</p>'+
+    '<p><b>Classement des barrages (art. R214-112)</b> — A : H ≥ 20 m et H²√V ≥ 1 500 · B : H ≥ 10 m et H²√V ≥ 200 · C : H ≥ 5 m et H²√V ≥ 20, ou H &gt; 2 m, V &gt; 0,05 million de m³ et au moins une habitation à moins de 400 m à l’aval (V en millions de m³).</p>'+
+    '<p><b>Débit réservé (art. L214-18)</b> — tout ouvrage dans le lit doit laisser passer un débit minimal, au moins le 1/10 du module (1/20 pour un module supérieur à 80 m³/s ou certains ouvrages hydroélectriques).</p>'+
+    '<p><b>Autres rubriques possibles</b> : 3.1.2.0 (modification du profil du lit), 3.1.5.0 (destruction de frayères), 3.1.4.0 (protection de berges).</p>'+
+    '<div class="avert">Les cours d’eau classés en liste 1 interdisent les nouveaux obstacles à la continuité écologique. Renseigne-toi auprès de la DDT (service police de l’eau) avant tout projet.</div></div>';
+  c.innerHTML=h;
+  c.onchange=function(ev){var t=ev.target;if(!t.dataset.k||!s)return;if(t.type==='checkbox')s[t.dataset.k]=t.checked;else s[t.dataset.k]=t.value===''?null:Number(t.value);sauver();vueRegle(c)};c.oninput=null;c.onclick=null;
+}
+
+/* ================= Sauvegarde ================= */
+function vueSauvegarde(c){
+  c.innerHTML='<div class="grille g2"><div class="carte"><h3>Enregistrer une sauvegarde</h3><p class="sous">Toutes tes études dans un fichier JSON. À garder sur une clé USB ou le NAS, et à importer dans la page Claude pour consulter depuis le PC du travail.</p><button class="btn p" data-a="exp">Enregistrer la sauvegarde</button></div>'+
+    '<div class="carte"><h3>Importer une sauvegarde</h3><p class="sous">Les études du fichier sont ajoutées (les études de même identifiant sont remplacées).</p><button class="btn" data-a="imp">Choisir un fichier…</button></div>'+
+    '<div class="carte"><h3>Sauvegarde complète avec photos (.zip)</h3><p class="sous">Les photos et les modèles 3D sont rangés à part (ils ne rentrent pas dans la sauvegarde JSON). Ce fichier .zip contient tout : études, photos, modèles.</p><button class="btn p" data-a="zip">Enregistrer la sauvegarde complète</button> <button class="btn" data-a="unzip">Restaurer une sauvegarde complète…</button></div>'+
+    '<div class="carte"><h3>Exports</h3><button class="btn" data-a="pdf">Fiche PDF du scénario</button> <button class="btn" data-a="csv">Résultats CSV (Excel)</button></div>'+
+    '<div class="carte"><h3>Sauvegarde automatique</h3><p class="sous">Chaque modification est enregistrée sur cet ordinateur (format v'+SCHEMA+', migré automatiquement lors des mises à jour).</p><button class="btn d" data-a="raz">Effacer tout et remettre l’exemple</button></div></div>';
+  c.onclick=function(ev){var b=ev.target.closest('[data-a]');if(!b)return;({exp:exporterJSON,imp:importerJSON,pdf:exporterPDF,csv:exporterCSV,zip:function(){FDR_PHOTOS_IHM.sauvegardeZip()},unzip:function(){FDR_PHOTOS_IHM.restaurerZip(dessiner)},raz:function(){confirmer('Effacer toutes les études de cet ordinateur ? (fais d’abord une sauvegarde)',function(){D=exempleDonnees();IHM.etude=D.etudes[0].id;IHM.ouverts=[];sauver();dessiner();toast('Données remises à zéro.')})}}[b.dataset.a])()};c.oninput=null;c.onchange=null;
+}
+function telecharger(nom,contenu,type){
+  if(REDUIT){voile('<h4>'+esc(nom)+'</h4><p class="sous">La page Claude ne peut pas enregistrer de fichier : copie le contenu ci-dessous et colle-le dans un fichier texte (ou utilise l’appli installée).</p><textarea class="large" rows="10" readonly>'+esc(contenu)+'</textarea><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px"><button class="btn" data-n>Fermer</button><button class="btn p" data-o>Copier</button></div>',function(v){
+    $('[data-n]',v).onclick=function(){v.remove()};$('[data-o]',v).onclick=function(){try{navigator.clipboard.writeText(contenu).then(function(){toast('Copié.')},function(){$('textarea',v).select();toast('Sélectionné : fais Ctrl+C.')})}catch(e){$('textarea',v).select()}}});return}
+  var b=new Blob([contenu],{type:type});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=nom;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500)}
+function exporterJSON(){telecharger('La-Force-du-Ruisseau-sauvegarde-'+aujourd()+'.json',JSON.stringify(D,null,1),'application/json');toast('Sauvegarde enregistrée dans Téléchargements.')}
+function importerJSON(){var i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.onchange=function(){var f=i.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var d=migrer(JSON.parse(r.result));var n=0;
+  d.etudes.forEach(function(e){var k=D.etudes.findIndex(function(x){return x.id===e.id});if(k>=0)D.etudes[k]=e;else D.etudes.push(e);n++});sauver();dessiner();toast(n+' étude(s) importée(s).')}catch(e){toast('Fichier illisible : ce n’est pas une sauvegarde de La Force du Ruisseau.')}};r.readAsText(f)};i.click()}
+function exporterCSV(){var e=etude();if(!e)return toast('Ouvre une étude.');var l=[['Étude','Scénario','Type','Cas','Q (m3/s)','Lame (m)','Niveau amont (m)','Niveau aval (m)','Poussée (kN)','Point appl. (m)','Sous-pression (kN)','Poids (kN)','Glissement','Renversement','Contrainte sol (kPa)','Effort par pieu (kN)','Puissance chute (kW)','Verdict']];
+  e.scenarios.forEach(function(s){var R=resultat(s);R.cas.forEach(function(r,k){l.push([e.nom,s.nom,R.type.nom,r.libelle,r.Q,r.hd,r.Hup,r.hav,r.Feau,r.zEau,r.U,r.W,r.FSg,r.FSr,r.sMax,r.effortPieu,r.Pchute,NOMS_ETAT[R.verdicts[k].etat]].map(function(v){return typeof v==='number'?(isFinite(v)?String(Math.round(v*1000)/1000).replace('.',','):''):v==null?'':v}))})});
+  telecharger('La-Force-du-Ruisseau-'+e.nom.replace(/[^\w\- ]+/g,'')+'.csv','﻿'+l.map(function(r){return r.map(function(x){x=String(x);return /[;"\n]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x}).join(';')}).join('\r\n'),'text/csv');toast('Tableau CSV enregistré (s’ouvre dans Excel).')}
+
+/* ================= Fiche PDF ================= */
+function ficheHTML(){
+  var e=etude(),s=scenario(),R=resultat(s);
+  var h='<div class="ent"><div><b style="font-size:15pt;color:#1F7A52">'+esc(D.reglages.entreprise||'')+'</b><br>La Force du Ruisseau — fiche de pré-dimensionnement</div><div style="text-align:right">'+new Date().toLocaleDateString('fr-FR')+'<br>'+esc(D.reglages.nom||'')+'</div></div>';
+  h+='<h2 style="margin-top:0">'+esc(e.nom)+' — '+esc(s.nom)+'</h2><div>'+esc(e.chantier||'')+(e.commune?' — '+esc(e.commune):'')+'</div>';
+  h+='<p><b>Verdict : '+NOMS_ETAT[R.etat]+'</b> · Ouvrage : '+R.type.nom+' · H '+fmt(s.H,2)+' m · crête '+fmt(s.L,2)+' m · base '+fmt(s.bb,2)+' m</p>';
+  h+=schema(R,1,true);
+  h+='<h2>Données</h2><table><tr><td>Largeur du lit</td><td>'+fmt(s.B,2)+' m</td><td>Pente</td><td>'+fmt(s.pente*100,2)+' %</td></tr><tr><td>Débit courant</td><td>'+fmt(s.Qn,3)+' m³/s</td><td>Débit de crue</td><td>'+fmt(s.Qc,3)+' m³/s</td></tr><tr><td>Module</td><td>'+fmt(s.module,3)+' m³/s</td><td>Strickler</td><td>'+fmt(s.K,0)+'</td></tr></table>';
+  h+='<h2>Résultats</h2>'+tableCas(R).replace(/class="t"/,'');
+  R.verdicts.forEach(function(v,k){h+='<p><b>'+esc(R.cas[k].libelle)+' : '+NOMS_ETAT[v.etat]+'</b><br>'+v.points.map(function(p){return '• '+esc(p.nom)+' — '+esc(p.txt)}).join('<br>')+'</p>'});
+  h+='<p><b>Vérifications complémentaires : '+NOMS_ETAT[R.etatComplements]+'</b><br>'+R.complements.map(function(p){return '• '+esc(p.nom)+' — '+esc(p.txt)}).join('<br>')+'</p>';
+  if(R.avertissements.length)h+='<h2>Points d’attention</h2>'+R.avertissements.map(function(a){return '• '+esc(a)}).join('<br>');
+  var a1=R.aval[1],l1=R.lignes[1];
+  h+='<h2>Ligne d’eau et protection aval (crue)</h2><p>Remous sur '+fmt(l1.longueur,0)+' m en amont'+(l1.depasse!=null?', débordement des berges sur '+fmt(l1.debordeLong,0)+' m':', sans débordement des berges')+'.'+
+    (a1.utile?'<br>Ressaut : hauteur '+fmt(a1.y2,2)+' m, radier ≈ '+fmt(a1.Lradier,1)+' m, fosse '+(a1.fosse>0.01?fmt(a1.fosse,2)+' m':'inutile')+', blocs Ø '+fmt(a1.Dimpact,2)+' m (impact) / '+fmt(a1.Daval,2)+' m (après ressaut).':'')+
+    '<br>Érosion interne (Lane) : cheminement '+fmt(R.erosion.Lw,2)+' m pour '+fmt(R.erosion.besoin,2)+' m nécessaires.</p>';
+  h+='<h2>Énergie</h2><p>Puissance électrique '+fmt(R.energie.P*1000,0)+' W · '+fmt(R.energie.E,0)+' kWh/an (estimation rapide) · '+fmt(R.rentabilite.E,0)+' kWh/an mois par mois · retour '+(isFinite(R.rentabilite.retour)?fmt(R.rentabilite.retour,1)+' ans':'non atteint')+'</p>';
+  h+='<h2>Poissons</h2><p>Chute au débit courant '+fmt(R.poissons.chute,2)+' m pour '+esc(R.poissons.espece.nom)+' : '+(R.poissons.franchissable?'chute faible.':'passe à '+R.poissons.nbBassins+' bassin(s) de '+fmt(R.poissons.lgBassin,2)+' m ou rampe de '+fmt(R.poissons.rampeLongueur,1)+' m.')+'</p>';
+  h+='<p style="font-size:9pt;color:#555;margin-top:16px">Document de pré-dimensionnement établi avec La Force du Ruisseau '+VERSION+'. Méthodes : hydrostatique, Rankine, formule de seuil, Manning-Strickler, Eurocode 5 simplifié. À faire valider par un bureau d’études pour tout ouvrage important. Réglementation : rubrique 3.1.1.0, art. R214-112 et L214-18 du code de l’environnement.</p>';
+  return h;
+}
+function exporterPDF(){
+  if(!scenario())return toast('Ouvre une étude.');
+  imprimer(ficheHTML(),'Fiche-'+(etude().nom+'-'+scenario().nom).replace(/[^\w\- ]+/g,'').slice(0,60)+'.pdf',{pageSize:'A4'});return;
+  voile('<h4>Fiche du scénario</h4><p class="sous">L’export PDF se fait dans l’appli installée. Voici l’aperçu de la fiche :</p><div style="max-height:60vh;overflow:auto;border:1px solid var(--bord);border-radius:6px;padding:10px;background:#fff;color:#000" class="apercu-fiche">'+ficheHTML()+'</div><div style="text-align:right;margin-top:10px"><button class="btn p" data-o>Fermer</button></div>',function(v){$('[data-o]',v).onclick=function(){v.remove()};$('.dlg',v).style.width='min(860px,94vw)'});
+}
+
+/* ================= IA ================= */
+function resumeIA(){
+  var e=etude(),s=scenario(),R=resultat(s);
+  var t='Ouvrage dans un ruisseau, pré-dimensionnement. Étude « '+e.nom+' », scénario « '+s.nom+' ».\nType : '+R.type.nom+'. Hauteur '+s.H+' m, longueur de crête '+s.L+' m, base '+s.bb+' m, crête '+s.bc+' m, fruit amont '+s.aUp+' m.\nRuisseau : largeur '+s.B+' m, pente '+s.pente+', débit courant '+s.Qn+' m³/s, crue '+s.Qc+' m³/s, lit '+F.LITS[s.lit].nom+'.\n';
+  R.cas.forEach(function(r,k){t+='- '+r.libelle+' : poussée '+fmt(r.Feau,1)+' kN, lame '+fmt(r.hd,2)+' m, '+(r.famille==='poids'?'glissement '+fmt(r.FSg,2)+', renversement '+fmt(r.FSr,2)+', contrainte sol '+fmt(r.sMax,0)+' kPa':'effort par pieu '+fmt(r.effortPieu,2)+' kN, taux madrier '+fmt(r.tauxMadrier*100,0)+' %')+', verdict '+NOMS_ETAT[R.verdicts[k].etat]+'.\n'});
+  if(R.avertissements.length)t+='Avertissements : '+R.avertissements.join(' ')+'\n';
+  return t+'\nDonne en français, en 8 lignes maximum, des conseils concrets de chef de chantier pour améliorer ou réaliser cet ouvrage (dispositions constructives, protection aval, ancrage, drainage, précautions de chantier). Ne refais pas les calculs.';
+}
+function demanderIA(){
+  var z=$('#ia-zone');if(!z)return;var p=resumeIA();
+  if(REDUIT||!D.reglages.gemini){
+    z.innerHTML='<div class="carte" style="margin-top:12px"><h3>🤖 Conseil IA '+(window.Qualite?Qualite.badge('ia'):'')+'</h3><p class="sous">'+(REDUIT?'Dans la page Claude, copie la question ci-dessous et colle-la dans la conversation avec Claude.':'Colle ta clé Gemini dans Réglages pour obtenir la réponse ici. En attendant, la question est copiée : colle-la dans Claude ou Gemini.')+'</p><div class="ia-rep">'+esc(p)+'</div></div>';
+    try{navigator.clipboard.writeText(p);toast('Question copiée dans le presse-papiers.')}catch(e){}return}
+  z.innerHTML='<div class="carte" style="margin-top:12px"><h3>🤖 Conseil IA — Gemini</h3><div class="sous">Réflexion en cours…</div></div>';
+  fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(D.reglages.modele||'gemini-2.5-flash')+':generateContent?key='+encodeURIComponent(D.reglages.gemini),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:p}]}]})})
+    .then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error((j.error&&j.error.message)||('réponse '+r.status));return j})})
+    .then(function(j){var t=((j.candidates||[])[0]||{}).content;t=t&&t.parts?t.parts.map(function(x){return x.text||''}).join(''):'(réponse vide)';
+      z.innerHTML='<div class="carte" style="margin-top:12px"><h3>🤖 Conseil IA — Gemini '+(window.Qualite?Qualite.badge('ia'):'')+'</h3><div class="ia-rep">'+esc(t)+'</div><div class="sous" style="margin-top:6px">Estimation de l’IA : vérifie avant d’appliquer. Les chiffres fiables sont ceux du calcul.</div></div>'})
+    .catch(function(e){z.innerHTML='<div class="avert" style="margin-top:12px">Gemini n’a pas répondu : '+esc(e.message)+'. Vérifie la clé dans Réglages et la connexion Internet.</div>'});
+}
+
+/* ================= Réglages ================= */
+function vueReglages(c){
+  var r=D.reglages;
+  c.innerHTML='<div class="grille g2"><div class="carte"><h3>Identité des fiches PDF</h3>'+
+    '<div class="sous">Entreprise (en-tête)</div><input type="text" class="large" data-r="entreprise" value="'+esc(r.entreprise)+'"><div class="sous" style="margin-top:8px">Nom</div><input type="text" class="large" data-r="nom" value="'+esc(r.nom)+'"></div>'+
+    '<div class="carte"><h3>Intelligence artificielle (Gemini)</h3>'+(REDUIT?'<div class="avert">Page Claude : l’IA passe par la conversation avec Claude (bouton « Conseil IA » → question copiée).</div>':'')+
+    '<div class="sous">Clé API Gemini (gratuite)</div><input type="password" class="large" data-r="gemini" value="'+esc(r.gemini)+'" placeholder="AIza…"><div class="sous" style="margin-top:6px">À obtenir sur <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> (compte Google, gratuit).</div>'+
+    '<div class="sous" style="margin-top:8px">Modèle</div><input type="text" class="large" data-r="modele" value="'+esc(r.modele)+'"></div>'+
+    '<div class="carte"><h3>Affichage</h3><div class="ch"><label>Thème</label><select data-r="theme"><option value="clair"'+(r.theme!=='sombre'?' selected':'')+'>Clair</option><option value="sombre"'+(r.theme==='sombre'?' selected':'')+'>Sombre</option></select></div><div class="ch"><label>Densité</label><select data-r="densite"><option value="confort"'+(r.densite!=='compacte'?' selected':'')+'>Confort</option><option value="compacte"'+(r.densite==='compacte'?' selected':'')+'>Compacte</option></select></div></div>'+
+    '<div class="carte"><h3>Mises à jour</h3><p class="sous">L’appli vérifie au démarrage s’il existe une nouvelle version sur GitHub (didail84/la-force-du-ruisseau). Compatible avec Relais.</p><div class="sous">Version installée : '+VERSION+(REDUIT?' (page Claude, mode réduit)':'')+'</div></div></div>';
+  c.oninput=function(ev){var t=ev.target;if(!t.dataset.r)return;r[t.dataset.r]=t.value;sauver()};
+  c.onchange=function(ev){var t=ev.target;if(!t.dataset.r)return;r[t.dataset.r]=t.value;appliquerTheme();sauver()};c.onclick=null;
+}
+
+/* ================= Aide ================= */
+function vueAide(c){
+  var B=function(t,o){return window.Qualite?Qualite.badge(t,o):''};
+  c.innerHTML='<div class="grille g2"><div class="carte"><h3>Démarrer en 4 étapes</h3><ol><li><b>Nouvelle étude</b> (Ctrl+N) : nom du chantier.</li><li><b>Le ruisseau</b> : largeur, pente, débit courant (mesure au flotteur) et débit de crue.</li><li><b>L’ouvrage</b> : type, hauteur, largeur de base et de crête.</li><li>Lis le <b>verdict</b> sur les trois cas : débit courant, crue, crue sans eau aval. Ajoute des scénarios pour comparer.</li></ol>'+
+    '<p class="sous">Raccourcis : Ctrl+N nouvelle étude · Ctrl+K rechercher · Ctrl+S sauvegarde · Ctrl+P fiche PDF · Ctrl+Maj+Q contrôle qualité.</p></div>'+
+    '<div class="carte"><h3>Les formules '+B('verifie',{origine:'Hydraulique générale'})+'</h3>'+
+    '<div>Poussée sur une paroi verticale :</div><span class="formule">F = ½ · γ · h² · L</span> au tiers de la hauteur (γ = 9,81 kN/m³)'+
+    '<div style="margin-top:6px">Avec une lame déversante hd :</div><span class="formule">F = γ · L · (hd · H + H²/2)</span>'+
+    '<div style="margin-top:6px">Débit sur un seuil :</div><span class="formule">Q = Cd · L · √(2g) · h<sup>1,5</sup></span>'+
+    '<div style="margin-top:6px">Hauteur normale (Manning-Strickler) :</div><span class="formule">Q = K · S · R<sup>2/3</sup> · √i</span>'+
+    '<div style="margin-top:6px">Puissance :</div><span class="formule">P = ρ · g · Q · H · η</span></div>'+
+    '<div class="carte"><h3>Stabilité d’un ouvrage poids</h3><ul><li><b>Glissement</b> = frottement (μ × charge verticale nette) + butée de la bêche à 50 %, divisé par la poussée horizontale.</li><li><b>Renversement</b> = moments qui retiennent / moments qui font basculer, autour du pied aval.</li><li><b>Tiers central</b> : la résultante doit tomber dans le tiers central de la base pour que toute la base appuie.</li><li><b>Sous-pression</b> : l’eau sous l’ouvrage le soulève (pression de l’amont vers l’aval). Coefficient 1 sans drainage.</li><li><b>Sédiments</b> : quand le seuil se comble, la poussée des graviers s’ajoute (Rankine, Ka = tan²(45° − φ/2)).</li></ul></div>'+
+    '<div class="carte"><h3>Nouveautés de la version 2.0</h3><ul><li><b>Maquette 3D</b> : ouvrage pièce par pièce, ruisseau, eau animée, décor (arbres, roseaux, personnages, animaux, engins), étapes du chantier, jour/soir/nuit, saisons, coupe animée, image HD et vidéo.</li><li><b>Plans 2D</b> : coupes, plan, élévation aval, cotation, cartouche, planche A3 PDF, export DXF.</li><li><b>Métré et devis</b> : quantités automatiques, bibliothèque de prix (import/export CSV), prix lissés, planning, variantes, devis PDF.</li><li><b>Note de calcul</b> : document complet avec formules et valeurs pas à pas.</li><li><b>Calculs</b> : portance (EC7 annexe D), Bishop (berges, digues), Khosla et débit de fuite, Blum (fiche des écrans), lit trapézoïdal, hydrogramme et laminage, affouillement, séisme, embâcle, Eurocode 7 approches 1-2-3, sensibilité et Monte-Carlo.</li></ul></div>'+
+    '<div class="carte"><h3>Nouveautés de la version 1.1</h3><ul><li><b>Ouvrages annexes</b> : échancrure dans la crête, buse de vidange ; seuil noyé corrigé par Villemonte.</li><li><b>Ligne d’eau amont</b> : courbe de remous pas à pas, débordement des berges.</li><li><b>Protection aval</b> : ressaut hydraulique, longueur de radier, fosse, taille des blocs (Isbash).</li><li><b>Érosion interne</b> : règle de Lane (bêches, tapis amont).</li><li><b>Rangée par rangée</b> : stabilité au-dessus de chaque joint (gabions, sacs, maçonnerie, béton) ; option Eurocode 7 simplifiée.</li><li><b>Débits et crue</b> : méthode rationnelle (Montana, Kirpich) et CRUPEDIX.</li><li><b>Passage des poissons</b> : passe à bassins et rampe selon l’espèce.</li><li><b>Rentabilité</b> : débits mensuels, débits classés, recette, retour sur investissement, VAN.</li></ul></div>'+
+    '<div class="carte"><h3>Écran en madriers / palplanches</h3><p>La poussée est reprise par les pieux : le logiciel donne l’effort et le moment par pieu au niveau du lit, et vérifie le madrier du bas en flexion (bois C24, classe de service 3, kmod 0,50 en permanent et 0,70 en crue, γM 1,3, charges ×1,35). Pour la fiche des pieux, utilise Berge & Bois.</p></div>'+
+    '<div class="carte"><h3>Limites</h3><ul><li>Pré-dimensionnement : un bureau d’études doit valider tout ouvrage important.</li><li>Seuil noyé (aval plus haut que la crête) : formule de seuil approximative.</li><li>Érosion interne (renard) et tassements non calculés : prévoir géotextile et bêche.</li><li>Les vitesses admissibles des lits et les plages de turbines sont des ordres de grandeur.</li></ul></div>'+
+    '<div class="carte"><h3>Contrôle qualité</h3><p>Le bouton 🛡 en bas à gauche montre le banc d’essai (calculs comparés à des valeurs connues), les alertes, les sources et le journal des versions. Pour signaler une erreur : 🛡 › Signaler.</p></div></div>';
+  c.onclick=null;c.oninput=null;c.onchange=null;
+}
+
+/* ================= 2.0 : impression générique ================= */
+function imprimer(html,nom,format){
+  format=format||{};
+  var st=document.getElementById('style-page');if(!st){st=document.createElement('style');st.id='style-page';document.head.appendChild(st)}
+  st.textContent='@media print{@page{size:'+(format.pageSize||'A4')+(format.landscape?' landscape':'')+';margin:10mm}}';
+  $('#impression').innerHTML=html;
+  if(DESK&&DESK.pdf){DESK.pdf(nom,format).then(function(ok){if(ok)toast('PDF enregistré.')}).catch(function(e){toast('PDF impossible : '+e.message)})}
+  else voile('<h4>'+esc(nom)+'</h4><p class="sous">L’export PDF se fait dans l’appli installée. Aperçu :</p><div style="max-height:62vh;overflow:auto;border:1px solid var(--bord);border-radius:6px;padding:10px;background:#fff;color:#000" class="apercu-fiche">'+html+'</div><div style="text-align:right;margin-top:10px"><button class="btn p" data-o>Fermer</button></div>',function(v){$('[data-o]',v).onclick=function(){v.remove()};$('.dlg',v).style.width='min(1000px,96vw)'});
+}
+function biblio(){return D.prix&&D.prix.length?D.prix:FDR_METRE.PRIX_DEFAUT}
+
+/* ================= 2.0 : maquette 3D ================= */
+var V3=null,V3opt={qualite:'moyenne',heure:'jour',saison:'ete',debit:'courant',phase:4,efforts:true,cotes:true,decor:true,engins:true,coupe:false,photos:true,litReel:true,nuage:true,terrainNuage:false};
+var PHASES=['État initial du ruisseau','Batardeaux et dérivation','Terrassement à sec','Pose de l’ouvrage','Ouvrage terminé, remise en eau'];
+function vueMaquette(c){
+  var s=scenario();if(!s){c.innerHTML='<div class="vide">Ouvre d’abord une étude.</div>';return}
+  try{var o=JSON.parse(localStorage.getItem('fdr-3d')||'{}');Object.assign(V3opt,o)}catch(e){}
+  function sel(k,l,opts){return '<label class="sous" style="display:flex;gap:6px;align-items:center">'+l+'<select data-o3="'+k+'">'+opts.map(function(x){return '<option value="'+x[0]+'"'+(String(V3opt[k])===String(x[0])?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select></label>'}
+  function cb(k,l){return '<label class="sous" style="display:flex;gap:4px;align-items:center"><input type="checkbox" data-o3="'+k+'"'+(V3opt[k]?' checked':'')+'>'+l+'</label>'}
+  c.innerHTML='<div class="carte" style="padding:10px;margin-bottom:10px"><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">'+
+    ['3d','amont','aval','dessus','cote','pieton'].map(function(v){return '<button class="btn s" data-v3="'+v+'">'+{'3d':'Vue 3D',amont:'De l’amont',aval:'De l’aval',dessus:'Dessus',cote:'Côté',pieton:'Piéton'}[v]+'</button>'}).join('')+
+    '<span style="flex:1"></span><button class="btn s" data-a3="img">📷 Image HD</button><button class="btn s" data-a3="video">🎬 Vidéo</button><button class="btn s" data-a3="plein">⛶ Plein écran</button></div>'+
+    '<div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:8px">'+
+    sel('debit','Débit',[['courant','Courant'],['crue','Crue']])+sel('heure','Lumière',[['jour','Jour'],['soir','Soir'],['nuit','Nuit']])+sel('saison','Saison',[['printemps','Printemps'],['ete','Été'],['automne','Automne'],['hiver','Hiver']])+
+    sel('qualite','Qualité',[['basse','Basse (vieux PC)'],['moyenne','Moyenne'],['haute','Haute']])+cb('efforts','Efforts')+cb('cotes','Cotes')+cb('decor','Décor')+cb('engins','Engins')+cb('coupe','Coupe animée')+cb('photos','Photos')+cb('litReel','Lit réel')+cb('nuage','Modèle importé')+cb('terrainNuage','Terrain = modèle')+'</div>'+
+    '<div style="display:flex;gap:10px;align-items:center;margin-top:8px"><span class="sous">Étapes du chantier</span><input type="range" min="0" max="4" step="1" value="'+V3opt.phase+'" data-o3="phase" style="flex:1"><b id="lib-phase" style="min-width:240px">'+PHASES[V3opt.phase]+'</b></div></div>'+
+    '<div id="v3" style="height:calc(100vh - 290px);min-height:380px;border-radius:10px;overflow:hidden;border:1px solid var(--bord);background:#dfeaf2"></div>'+
+    '<div class="sous" style="margin-top:6px">Clic gauche : tourner · clic droit ou Maj : déplacer · molette : zoomer. '+esc(s.nom)+' — '+esc(F.TYPES[s.type].nom)+'.</div>';
+  if(!window.FDR_3D||!FDR_3D.disponible()){$('#v3').innerHTML='<div class="vide">La bibliothèque 3D n’a pas pu se charger.</div>';return}
+  if(V3)V3.detruire();
+  V3=FDR_3D.creer($('#v3'),V3opt);if(!V3)return;
+  var PI3=window.FDR_PHOTOS_IHM,extra=function(){return PI3?PI3.extra3D(etude(),V3opt):{}};
+  V3opt.surPanneau=function(id){if(PI3)PI3.detail(id)};
+  V3.maj(resultat(s),V3opt,extra());
+  if(PI3)PI3.chargerNuage(etude()).then(function(n){if(n&&V3)V3.extra(extra())});
+  function memo(){try{var o2=Object.assign({},V3opt);delete o2.surPanneau;localStorage.setItem('fdr-3d',JSON.stringify(o2))}catch(e){}}
+  c.onclick=function(ev){var b=ev.target.closest('[data-v3]');if(b)return V3.vue(b.dataset.v3);var a=ev.target.closest('[data-a3]');if(!a)return;
+    if(a.dataset.a3==='img'){var u=V3.image(2);if(REDUIT)voile('<h4>Image HD</h4><img src="'+u+'" style="width:100%;border-radius:6px"><p class="sous">Clic droit sur l’image › Enregistrer (la page Claude ne peut pas télécharger).</p><div style="text-align:right"><button class="btn p" data-o>Fermer</button></div>',function(v){$('[data-o]',v).onclick=function(){v.remove()};$('.dlg',v).style.width='min(1100px,96vw)'});else{var l=document.createElement('a');l.href=u;l.download='Maquette-'+s.nom.replace(/[^\w\- ]+/g,'')+'.png';l.click();toast('Image HD enregistrée.')}}
+    if(a.dataset.a3==='video'){if(REDUIT)return toast('La vidéo s’enregistre dans l’appli installée.');toast('Tour de 12 s en cours d’enregistrement…');V3.video(12,function(bl,err){if(!bl)return toast(err);var l=document.createElement('a');l.href=URL.createObjectURL(bl);l.download='Tour-'+s.nom.replace(/[^\w\- ]+/g,'')+'.webm';l.click();toast('Vidéo enregistrée (.webm).')})}
+    if(a.dataset.a3==='plein'){var z=$('#v3');if(document.fullscreenElement)document.exitFullscreen();else if(z.requestFullscreen)z.requestFullscreen().catch(function(){toast('Plein écran refusé ici.')})}};
+  c.oninput=function(ev){var t=ev.target;if(t.dataset.o3!=='phase')return;V3opt.phase=+t.value;$('#lib-phase').textContent=PHASES[V3opt.phase];memo();V3.option('phase',V3opt.phase)};
+  c.onchange=function(ev){var t=ev.target,k=t.dataset.o3;if(!k||k==='phase')return;V3opt[k]=t.type==='checkbox'?t.checked:t.value;memo();if(['photos','litReel','nuage','terrainNuage'].indexOf(k)>=0)V3.extra(extra());else V3.option(k,V3opt[k])};
+}
+
+/* ================= 2.0 : plans 2D ================= */
+function vuePlans(c){
+  var s=scenario();if(!s){c.innerHTML='<div class="vide">Ouvre d’abord une étude.</div>';return}
+  var R=resultat(s),V=FDR_PLANS.vues(R),ind=D.indicePlan||'A';
+  var PI=window.FDR_PHOTOS_IHM,phs=PI?PI.pourDocuments(etude(),'plans').slice(0,3):[];if(PI)PI.precharger(etude(),'plans',function(){if(IHM.vue==='plans')vuePlans(c)});
+  var planche=function(w,h){return '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">'+V.map(function(v){return '<div style="border:1px solid #ccc;background:#fff">'+FDR_PLANS.svg(v,w,h)+'</div>'}).join('')+'</div>'+
+    (phs.length?'<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px">'+phs.map(function(p){return '<figure style="margin:0;border:1px solid #ccc;background:#fff;padding:4px"><img src="'+esc(p.url)+'" style="width:100%;height:'+Math.round(h*0.55)+'px;object-fit:cover;display:block"><figcaption style="font:10px Inter,Arial;color:#333;margin-top:2px">Vue du site — '+esc(p.legende)+' ('+esc(p.date.split('-').reverse().join('/'))+')</figcaption></figure>'}).join('')+'</div>':'')+
+    FDR_PLANS.cartouche(R,etude(),D.reglages,ind)};
+  c.innerHTML='<div class="carte" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px"><b>'+esc(s.nom)+'</b><span class="sous">Indice</span><input type="text" class="large" id="ind" value="'+esc(ind)+'" style="width:60px"><span style="flex:1"></span>'+
+    '<button class="btn p s" data-a="pdf">Planche A3 PDF</button><button class="btn s" data-a="dxf">Export DXF (AutoCAD)</button><button class="btn s" data-a="svg">Export SVG</button></div><div class="carte" style="background:#fff">'+planche(700,330)+'</div>'+
+    '<div class="info" style="margin-top:10px">Cotes, niveaux d’eau courant (plein) et crue (tirets), radier, tapis amont et passe à poissons sont dessinés automatiquement d’après le calcul. Le DXF est en mètres (calques OUVRAGE, TERRAIN, EAU, COTATION…).</div>';
+  c.oninput=function(ev){if(ev.target.id==='ind'){D.indicePlan=ev.target.value;sauver()}};c.onchange=null;
+  c.onclick=function(ev){var b=ev.target.closest('[data-a]');if(!b)return;var nom='Plans-'+(etude().nom+'-'+s.nom).replace(/[^\w\- ]+/g,'').slice(0,60);
+    if(b.dataset.a==='pdf')imprimer('<div style="font:10px Inter,Arial">'+planche(760,360)+'</div>',nom+'.pdf',{pageSize:'A3',landscape:true});
+    if(b.dataset.a==='dxf')telecharger(nom+'.dxf',FDR_PLANS.dxf(R),'application/dxf');
+    if(b.dataset.a==='svg')telecharger(nom+'.svg','<?xml version="1.0" encoding="UTF-8"?>\n'+FDR_PLANS.svg(V[0],1400,600).replace('<svg ','<svg width="1400" height="600" '),'image/svg+xml')};
+}
+
+/* ================= 2.0 : métré et devis ================= */
+function optDevis(){D.devisOpt=Object.assign({fraisGeneraux:12,aleas:5,marge:10,tva:20,hausseAn:3,moisAvantTravaux:0,heuresJour:7.5},D.devisOpt||{});return D.devisOpt}
+function vueDevis(c){
+  var s=scenario();if(!s){c.innerHTML='<div class="vide">Ouvre d’abord une étude.</div>';return}
+  var R=resultat(s),o=optDevis(),dv=FDR_METRE.devis(R,biblio(),o),e=etude();
+  if(window.FDR_PHOTOS_IHM)FDR_PHOTOS_IHM.precharger(e,'devis',null);
+  var CH=[['fraisGeneraux','Frais généraux','%'],['aleas','Aléas','%'],['marge','Marge','%'],['tva','TVA','%'],['hausseAn','Hausse des prix','% / an'],['moisAvantTravaux','Délai avant travaux','mois'],['heuresJour','Heures par jour','h']];
+  var h='<div class="calc"><div><fieldset><legend>Paramètres du devis</legend>'+CH.map(function(x){return champ(o,x).replace(/data-k=/,'data-d=')}).join('')+'<div class="sous">Prix lissés : chaque prix est augmenté de '+fmt(o.hausseAn,1)+' % par an jusqu’aux travaux (×'+fmt(dv.facteurPrix,3)+').</div></fieldset>'+
+    '<div class="carte"><h3>Planning ('+fmt(dv.jours,1)+' jours)</h3>'+dv.planning.map(function(p){return '<div style="display:grid;grid-template-columns:150px 1fr;gap:8px;align-items:center;margin:4px 0;font-size:12.5px"><span>'+esc(p.lot)+'</span><div style="position:relative;height:14px;background:var(--surf2);border-radius:4px"><i style="position:absolute;left:'+(p.debut/dv.jours*100)+'%;width:'+(p.duree/dv.jours*100)+'%;top:0;bottom:0;background:var(--acc);border-radius:4px"></i></div></div>'}).join('')+'<div class="sous">Équipe : chef + O3 + O2, mini-pelle et dumper. Cadences d’exemple.</div></div></div><div>';
+  h+='<div class="grille g3">'+carte2('Total HT',fmt(dv.ht,0)+' €','déboursé '+fmt(dv.sec,0)+' €')+carte2('TVA '+fmt(o.tva,0)+' %',fmt(dv.tva,0)+' €','')+carte2('Total TTC',fmt(dv.ttc,0)+' €',fmt(dv.jours,1)+' jours de chantier')+'</div>';
+  if(dv.manquants)h+='<div class="avert">'+dv.manquants+' ligne(s) sans prix dans la bibliothèque.</div>';
+  var lots={};dv.lignes.forEach(function(l){(lots[l.lot]=lots[l.lot]||[]).push(l)});
+  h+='<div class="carte" style="margin-top:12px;overflow:auto"><h3>Détail <span class="aide">prix d’exemple à remplacer (Bibliothèque de prix)</span></h3><table class="t"><thead><tr><th>Désignation</th><th>Détail</th><th class="n">Qté</th><th>U</th><th class="n">PU HT</th><th class="n">Total HT</th></tr></thead><tbody>'+
+    Object.keys(lots).map(function(k){return '<tr><td colspan="6" style="background:var(--acc-l);font-weight:700">'+esc(k)+' — '+fmt(dv.parLot[k],0)+' €</td></tr>'+lots[k].map(function(l){return '<tr><td>'+esc(l.lib)+(l.four?'<br><span class="sous">'+esc(l.four)+'</span>':'')+'</td><td class="sous">'+esc(l.detail||'')+'</td><td class="n">'+fmt(l.q,l.q<10?2:0)+'</td><td>'+esc(l.u)+'</td><td class="n">'+fmt(l.pu,2)+'</td><td class="n">'+fmt(l.total,0)+'</td></tr>'}).join('')}).join('')+
+    '<tr><td colspan="5">Frais généraux '+fmt(o.fraisGeneraux,0)+' % · aléas '+fmt(o.aleas,0)+' % · marge '+fmt(o.marge,0)+' %</td><td class="n">'+fmt(dv.fraisGeneraux+dv.aleas+dv.marge,0)+'</td></tr><tr><td colspan="5"><b>Total HT</b></td><td class="n"><b>'+fmt(dv.ht,0)+'</b></td></tr></tbody></table></div>';
+  // variantes
+  var vs=e.scenarios.map(function(x){var Rx=resultat(x);return {s:x,R:Rx,d:FDR_METRE.devis(Rx,biblio(),o)}});
+  if(vs.length>1){h+='<div class="carte" style="margin-top:12px;overflow:auto"><h3>Variantes de l’étude</h3><table class="t"><thead><tr><th>Scénario</th><th>Type</th><th>Verdict</th><th class="n">Durée</th><th class="n">Total HT</th></tr></thead><tbody>'+vs.map(function(v){return '<tr class="cl" data-sc="'+e.scenarios.indexOf(v.s)+'"><td>'+esc(v.s.nom)+'</td><td>'+esc(v.R.type.nom)+'</td><td>'+tag(v.R.etat)+'</td><td class="n">'+fmt(v.d.jours,1)+' j</td><td class="n">'+fmt(v.d.ht,0)+' €</td></tr>'}).join('')+'</tbody></table></div>'}
+  h+='<div style="display:flex;gap:8px;margin-top:12px"><button class="btn p" data-a="pdf">Devis PDF</button><button class="btn" data-a="csv">Devis CSV (Excel)</button><button class="btn" data-a="prix">Bibliothèque de prix</button></div></div></div>';
+  c.innerHTML=h;
+  c.oninput=function(ev){var t=ev.target;if(!t.dataset.d)return;var v=Number(t.value);if(t.value===''||!isFinite(v)||v<0){t.classList.add('err');return}t.classList.remove('err');o[t.dataset.d]=v;sauver();clearTimeout(c._t);c._t=setTimeout(function(){var f=document.activeElement&&document.activeElement.id;vueDevis(c);if(f&&document.getElementById(f))document.getElementById(f).focus()},600)};c.onchange=null;
+  c.onclick=function(ev){var tr=ev.target.closest('[data-sc]');if(tr){e.actif=+tr.dataset.sc;sauver();return vueDevis(c)}var b=ev.target.closest('[data-a]');if(!b)return;
+    if(b.dataset.a==='prix')return aller('prix');
+    var nom='Devis-'+(e.nom+'-'+s.nom).replace(/[^\w\- ]+/g,'').slice(0,60);
+    if(b.dataset.a==='csv'){var l=[['Lot','Code','Désignation','Détail','Quantité','Unité','PU HT','Total HT','Fournisseur']];dv.lignes.forEach(function(x){l.push([x.lot,x.code,x.lib,x.detail||'',x.q,x.u,x.pu,x.total,x.four||''])});l.push(['','','Frais généraux, aléas, marge','','','','',dv.fraisGeneraux+dv.aleas+dv.marge,'']);l.push(['','','TOTAL HT','','','','',dv.ht,'']);l.push(['','','TVA','','','','',dv.tva,'']);l.push(['','','TOTAL TTC','','','','',dv.ttc,'']);
+      telecharger(nom+'.csv','﻿'+l.map(function(r){return r.map(function(x){x=typeof x==='number'?String(Math.round(x*100)/100).replace('.',','):String(x);return /[;"\n]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x}).join(';')}).join('\r\n'),'text/csv')}
+    if(b.dataset.a==='pdf')imprimer(devisHTML(R,dv,o),nom+'.pdf',{pageSize:'A4'})};
+}
+function devisHTML(R,dv,o){
+  var e=etude(),s=R.s,lots={};dv.lignes.forEach(function(l){(lots[l.lot]=lots[l.lot]||[]).push(l)});
+  var h='<div style="font:10pt Inter,Arial;color:#111"><div style="display:flex;justify-content:space-between;border-bottom:2px solid #1F7A52;padding-bottom:6px;margin-bottom:10px"><div><b style="font-size:16pt;color:#1F7A52">'+esc(D.reglages.entreprise||'')+'</b><br>Devis estimatif</div><div style="text-align:right">'+new Date().toLocaleDateString('fr-FR')+'<br>'+esc(D.reglages.nom||'')+'</div></div>'+
+    (function(){var PI=window.FDR_PHOTOS_IHM,ph=PI?PI.pourDocuments(e,'devis'):[];return ph.length?'<figure style="margin:0 0 10px"><img src="'+esc(ph[ph.length-1].url)+'" style="width:100%;max-height:330px;object-fit:cover;border:1px solid #ccc"><figcaption style="font-size:8.5pt;color:#555">'+esc(ph[ph.length-1].legende)+'</figcaption></figure>':''})()+
+    '<p><b>'+esc(e.nom)+'</b>'+(e.chantier?' — '+esc(e.chantier):'')+(e.commune?' — '+esc(e.commune):'')+'<br>Ouvrage : '+esc(s.nom)+' ('+esc(R.type.nom)+'), H '+fmt(s.H,2)+' m, L '+fmt(s.L,2)+' m · durée estimée '+fmt(dv.jours,1)+' jours</p>'+
+    '<table style="width:100%;border-collapse:collapse"><thead><tr style="background:#E3F1EA"><th style="text-align:left;padding:4px;border:1px solid #bbb">Désignation</th><th style="border:1px solid #bbb;padding:4px">Qté</th><th style="border:1px solid #bbb;padding:4px">U</th><th style="border:1px solid #bbb;padding:4px">PU HT</th><th style="border:1px solid #bbb;padding:4px">Total HT</th></tr></thead><tbody>'+
+    Object.keys(lots).map(function(k){return '<tr><td colspan="5" style="border:1px solid #bbb;padding:4px;background:#f3f7f4;font-weight:700">'+esc(k)+'</td></tr>'+lots[k].map(function(l){return '<tr><td style="border:1px solid #ddd;padding:3px 4px">'+esc(l.lib)+'<br><span style="color:#666;font-size:8.5pt">'+esc(l.detail||'')+'</span></td><td style="border:1px solid #ddd;padding:3px;text-align:right">'+fmt(l.q,l.q<10?2:0)+'</td><td style="border:1px solid #ddd;padding:3px">'+esc(l.u)+'</td><td style="border:1px solid #ddd;padding:3px;text-align:right">'+fmt(l.pu,2)+'</td><td style="border:1px solid #ddd;padding:3px;text-align:right">'+fmt(l.total,2)+'</td></tr>'}).join('')}).join('')+'</tbody></table>'+
+    '<table style="margin-left:auto;margin-top:10px;border-collapse:collapse;min-width:300px">'+[['Déboursé sec',dv.sec],['Frais généraux ('+fmt(o.fraisGeneraux,0)+' %)',dv.fraisGeneraux],['Aléas ('+fmt(o.aleas,0)+' %)',dv.aleas],['Marge ('+fmt(o.marge,0)+' %)',dv.marge],['<b>Total HT</b>',dv.ht],['TVA ('+fmt(o.tva,0)+' %)',dv.tva],['<b>Total TTC</b>',dv.ttc]].map(function(r){return '<tr><td style="border:1px solid #bbb;padding:4px">'+r[0]+'</td><td style="border:1px solid #bbb;padding:4px;text-align:right">'+fmt(r[1],2)+' €</td></tr>'}).join('')+'</table>'+
+    '<h3 style="color:#1F7A52">Planning prévisionnel</h3>'+dv.planning.map(function(p){return '<div style="display:flex;gap:8px;align-items:center;font-size:9pt;margin:2px 0"><span style="width:170px">'+esc(p.lot)+'</span><div style="flex:1;position:relative;height:10px;background:#eee"><i style="position:absolute;left:'+(p.debut/dv.jours*100)+'%;width:'+(p.duree/dv.jours*100)+'%;top:0;bottom:0;background:#1F7A52"></i></div><span style="width:50px;text-align:right">'+fmt(p.duree,1)+' j</span></div>'}).join('')+
+    '<p style="font-size:8.5pt;color:#555;margin-top:12px">Devis estimatif établi avec La Force du Ruisseau '+VERSION+' à partir du métré automatique. Prix '+(D.prix&&D.prix.length?'de la bibliothèque de l’entreprise':'D’EXEMPLE, à remplacer')+'. Validité 3 mois. Hors études géotechniques, dossier loi sur l’eau et aléas de site.</p></div>';
+  return h;
+}
+
+/* ================= 2.0 : bibliothèque de prix ================= */
+function vuePrix(c){
+  var b=biblio(),perso=!!(D.prix&&D.prix.length),q=c._q||'';
+  var h='<div class="carte" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px"><input type="text" class="large" id="fp" placeholder="Filtrer…" value="'+esc(q)+'" style="max-width:260px"><span class="sous">'+(perso?'Bibliothèque de l’entreprise ('+b.length+' prix)':'Prix d’EXEMPLE — modifie une ligne ou importe ton fichier pour créer ta bibliothèque')+'</span><span style="flex:1"></span>'+
+    '<button class="btn s" data-a="ajout">+ Prix</button><button class="btn s" data-a="imp">Importer CSV</button><button class="btn s" data-a="exp">Exporter CSV</button><button class="btn s d" data-a="raz">Revenir aux exemples</button></div>';
+  h+='<div class="carte" style="padding:0;overflow:auto"><table class="t"><thead><tr><th>Code</th><th>Catégorie</th><th>Désignation</th><th>Unité</th><th class="n">Prix HT</th><th>Fournisseur</th><th></th></tr></thead><tbody>'+
+    b.map(function(p,i){if(q&&(p.code+' '+p.lib+' '+p.cat+' '+(p.four||'')).toLowerCase().indexOf(q.toLowerCase())<0)return '';return '<tr><td><input data-p="'+i+'" data-f="code" value="'+esc(p.code)+'" style="width:110px"></td><td><input data-p="'+i+'" data-f="cat" value="'+esc(p.cat)+'" style="width:120px"></td><td><input data-p="'+i+'" data-f="lib" value="'+esc(p.lib)+'" style="width:100%;min-width:240px"></td><td><input data-p="'+i+'" data-f="u" value="'+esc(p.u)+'" style="width:60px"></td><td class="n"><input data-p="'+i+'" data-f="pu" type="number" step="any" value="'+p.pu+'" style="width:90px;text-align:right"></td><td><input data-p="'+i+'" data-f="four" value="'+esc(p.four||'')+'" style="width:150px"></td><td><button class="btn s d" data-del="'+i+'">✕</button></td></tr>'}).join('')+'</tbody></table></div>'+
+    '<div class="info" style="margin-top:10px">Format d’import : colonnes <b>code ; categorie ; libelle ; unite ; prix_ht ; fournisseur</b> (séparateur point-virgule, comme un export Excel). Les codes existants sont mis à jour, les nouveaux sont ajoutés. Les codes utilisés par le métré sont ceux de la liste d’exemple.</div>';
+  c.innerHTML=h;
+  function perso2(){if(!D.prix||!D.prix.length)D.prix=JSON.parse(JSON.stringify(FDR_METRE.PRIX_DEFAUT));return D.prix}
+  c.oninput=function(ev){var t=ev.target;if(t.id==='fp'){c._q=t.value;clearTimeout(c._t);c._t=setTimeout(function(){vuePrix(c);var f=$('#fp');f.focus();f.setSelectionRange(f.value.length,f.value.length)},300);return}if(t.dataset.p==null)return;var B2=perso2(),p=B2[+t.dataset.p];p[t.dataset.f]=t.dataset.f==='pu'?Number(t.value)||0:t.value;sauver()};
+  c.onchange=null;
+  c.onclick=function(ev){var d=ev.target.closest('[data-del]');if(d){perso2().splice(+d.dataset.del,1);sauver();return vuePrix(c)}var a=ev.target.closest('[data-a]');if(!a)return;
+    if(a.dataset.a==='ajout'){perso2().unshift({code:'NOUVEAU',cat:'Divers',lib:'Nouveau prix',u:'u',pu:0,four:''});sauver();vuePrix(c)}
+    if(a.dataset.a==='exp')telecharger('Bibliotheque-prix.csv',FDR_METRE.biblioVersCSV(biblio()),'text/csv');
+    if(a.dataset.a==='raz')confirmer('Revenir aux prix d’exemple ? (tes prix seront perdus, exporte-les d’abord)',function(){D.prix=null;sauver();vuePrix(c)});
+    if(a.dataset.a==='imp'){var i=document.createElement('input');i.type='file';i.accept='.csv,text/csv';i.onchange=function(){var f=i.files[0];if(!f)return;var r=new FileReader();r.onload=function(){var res=FDR_METRE.csvVersBiblio(r.result,biblio());D.prix=res.biblio;sauver();vuePrix(c);toast(res.majs+' prix mis à jour, '+res.ajouts+' ajoutés.')};r.readAsText(f,'utf-8')};i.click()}};
+}
+
+
+/* ================= 2.1 : bibliothèque d'ouvrages ================= */
+var BI=window.FDR_BIBLIO;
+function persoB(){if(!D.biblio)D.biblio={etat:{},notes:{},ajouts:[]};return D.biblio}
+var ETATS_B={a:'Je l’ai',lu:'Lu',souhait:'À acheter'};
+function aLire(c,rub){if(!BI||rub==='biblio')return;var l=BI.pourRubrique(rub);if(!l.length)return;
+  var d=document.createElement('div');d.className='info';d.style.marginTop='14px';
+  d.innerHTML='📚 <b>Pour aller plus loin :</b> '+l.slice(0,3).map(function(b){return '<a href="#" data-livre="'+b.id+'">'+esc(b.titre.split(' — ')[0])+'</a>'}).join(' · ');
+  d.onclick=function(ev){var a=ev.target.closest('[data-livre]');if(!a)return;ev.preventDefault();ev.stopPropagation();IHM.livre=a.dataset.livre;aller('biblio')};
+  c.appendChild(d)}
+function ficheLivre(b,P){var B=function(t,o){return window.Qualite?Qualite.badge(t,o):''};
+  return '<div class="carte livre" id="L-'+b.id+'" style="margin-bottom:10px'+(IHM.livre===b.id?';outline:2px solid var(--acc)':'')+'">'+
+    '<div style="display:flex;gap:10px;align-items:flex-start"><div style="flex:1"><h3 style="margin:0 0 4px">'+esc(b.titre)+'</h3>'+
+    '<div class="sous">'+esc(b.auteurs)+' — '+esc(b.editeur)+(b.annee?', '+esc(String(b.annee)):'')+(b.pages?' · '+b.pages+' p.':'')+(b.isbn?' · ISBN '+esc(b.isbn):'')+'</div></div>'+
+    '<div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">'+(b.perso?'<span class="tag neutre">Ajouté par toi</span>':B(b.etat==='verifie'?'verifie':'source',{origine:b.etat==='verifie'?'Fiche contrôlée dans les catalogues':'Norme : référence à contrôler chez l’éditeur',date:'2026-12-03'}))+
+    (b.gratuit?'<span class="tag ok">Gratuit en ligne</span>':'<span class="tag neutre">À acheter / bibliothèque</span>')+'<span class="tag neutre">'+(BI.NIVEAUX[b.niveau]||'')+'</span></div></div>'+
+    '<p style="margin:8px 0 4px">'+esc(b.resume||'')+'</p>'+(b.pourquoi?'<p class="sous" style="margin:0 0 8px">👷 <b>Pour toi :</b> '+esc(b.pourquoi)+'</p>':'')+
+    '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">'+
+    (b.lien?'<a class="btn s p" href="'+esc(b.lien)+'" target="_blank" rel="noopener">Lire en ligne ↗</a>':'')+
+    (b.rubriques||[]).map(function(r){return '<button class="btn s" data-rub="'+r+'">'+esc(BI.NOM_RUBRIQUE[r]||r)+'</button>'}).join('')+
+    '<span style="flex:1"></span><select data-etat="'+b.id+'"><option value="">— mon état —</option>'+Object.keys(ETATS_B).map(function(k){return '<option value="'+k+'"'+(P.etat[b.id]===k?' selected':'')+'>'+ETATS_B[k]+'</option>'}).join('')+'</select>'+
+    '<button class="btn s" data-cit="'+b.id+'">Citer</button>'+(b.perso?'<button class="btn s d" data-supl="'+b.id+'">✕</button>':'')+'</div>'+
+    '<textarea data-note="'+b.id+'" rows="1" placeholder="Mes notes (page utile, chantier où je l’ai utilisé…)" style="width:100%;margin-top:8px">'+esc(P.notes[b.id]||'')+'</textarea></div>'}
+function vueBiblio(c){
+  var P=persoB(),f=c._f||{q:'',th:'',gr:false,mien:''};c._f=f;
+  if(IHM.livre){var cible=IHM.livre;if(!BI.chercher(f.q,f.th,f.gr,P).some(function(b){return b.id===cible&&(!f.mien||P.etat[b.id]===f.mien)})){f.q='';f.th='';f.gr=false;f.mien=''}}
+  var s=scenario(),R=s?resultat(s):null;
+  var liste=BI.chercher(f.q,f.th,f.gr,P).filter(function(b){return !f.mien||P.etat[b.id]===f.mien});
+  var nb={a:0,lu:0,souhait:0};Object.keys(P.etat).forEach(function(k){if(nb[P.etat[k]]!=null)nb[P.etat[k]]++});
+  var h='<div class="grille g3">'+carte2('Ouvrages référencés',BI.toutes(P).length,BI.LIVRES.filter(function(b){return b.gratuit}).length+' lisibles gratuitement en ligne')+
+    carte2('Ma bibliothèque',nb.a+' possédé'+(nb.a>1?'s':''),nb.lu+' lu'+(nb.lu>1?'s':'')+' · '+nb.souhait+' à acheter')+
+    carte2('Thèmes',Object.keys(BI.THEMES).length,'barrages, hydraulique, rivières, poissons, végétal, gabions, énergie, normes')+'</div>';
+  if(R){var cons=BI.pourResultat(R);h+='<div class="carte" style="margin-top:12px"><h3>Conseillé pour « '+esc(s.nom)+' » ('+esc(R.type.nom)+')</h3><div class="sous" style="margin-bottom:6px">Choisi d’après le type d’ouvrage, la pente, la passe à poissons, la production d’électricité et les calculs activés.</div>'+
+    cons.map(function(b){return '<div style="padding:4px 0"><a href="#" data-voir="'+b.id+'"><b>'+esc(b.titre)+'</b></a> <span class="sous">— '+esc(b.auteurs.split(',')[0])+(b.gratuit?' · gratuit':'')+'</span></div>'}).join('')+'</div>'}
+  h+='<div class="carte" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0 10px"><input type="text" id="fb" placeholder="Titre, auteur, ISBN, sujet…" value="'+esc(f.q)+'" style="max-width:260px">'+
+    '<select id="fth"><option value="">Tous les thèmes</option>'+Object.keys(BI.THEMES).map(function(k){return '<option value="'+k+'"'+(f.th===k?' selected':'')+'>'+BI.THEMES[k]+'</option>'}).join('')+'</select>'+
+    '<select id="fmien"><option value="">Tous</option>'+Object.keys(ETATS_B).map(function(k){return '<option value="'+k+'"'+(f.mien===k?' selected':'')+'>'+ETATS_B[k]+'</option>'}).join('')+'</select>'+
+    '<label style="display:flex;gap:4px;align-items:center"><input type="checkbox" id="fgr"'+(f.gr?' checked':'')+'> Gratuits seulement</label><span style="flex:1"></span>'+
+    '<button class="btn s" data-a="ajout">+ Ajouter un livre</button><button class="btn s" data-a="csv">Exporter CSV</button><button class="btn s p" data-a="pdf">Liste PDF</button></div>';
+  h+=liste.length?liste.map(function(b){return ficheLivre(b,P)}).join(''):'<div class="vide">Aucun ouvrage ne correspond.</div>';
+  h+='<div class="info" style="margin-top:10px">Les liens « Lire en ligne » mènent aux documents mis gratuitement en ligne par leur éditeur ou une archive ouverte (HAL INRAE, OFB, ADEME, OFEN…). Les autres se trouvent en librairie technique ou se consultent en bibliothèque universitaire. Fiches contrôlées le 03/12/2026.</div>';
+  c.innerHTML=h;
+  if(IHM.livre){var el=$('#L-'+IHM.livre);if(el)setTimeout(function(){el.scrollIntoView({block:'center'})},30);IHM.livre=null}
+  c.oninput=function(ev){var t=ev.target;
+    if(t.id==='fb'){f.q=t.value;clearTimeout(c._t);c._t=setTimeout(function(){vueBiblio(c);var x=$('#fb');x.focus();x.setSelectionRange(x.value.length,x.value.length)},300);return}
+    if(t.dataset.note){if(t.value)P.notes[t.dataset.note]=t.value;else delete P.notes[t.dataset.note];sauver()}};
+  c.onchange=function(ev){var t=ev.target;
+    if(t.id==='fth'){f.th=t.value;return vueBiblio(c)}if(t.id==='fmien'){f.mien=t.value;return vueBiblio(c)}if(t.id==='fgr'){f.gr=t.checked;return vueBiblio(c)}
+    if(t.dataset.etat){if(t.value)P.etat[t.dataset.etat]=t.value;else delete P.etat[t.dataset.etat];sauver();toast('Ma bibliothèque mise à jour.')}};
+  c.onclick=function(ev){var t=ev.target;
+    var v=t.closest('[data-voir]');if(v){ev.preventDefault();var e=$('#L-'+v.dataset.voir);if(e){e.scrollIntoView({block:'center'});e.style.outline='2px solid var(--acc)'}else{f.q='';f.th='';f.gr=false;f.mien='';IHM.livre=v.dataset.voir;vueBiblio(c)}return}
+    var r=t.closest('[data-rub]');if(r){var x=r.dataset.rub.split(':');if(x[0]==='calcul'){IHM.sous=x[1];aller('calcul')}else aller(x[0]);return}
+    var ci=t.closest('[data-cit]');if(ci){var b=BI.toutes(P).find(function(z){return z.id===ci.dataset.cit}),txt=BI.citation(b);try{navigator.clipboard.writeText(txt).then(function(){toast('Référence copiée.')},function(){voile('<p>'+esc(txt)+'</p><button class="btn" onclick="this.closest(\'.voile\').remove()">Fermer</button>')})}catch(e){toast(txt)}return}
+    var sp=t.closest('[data-supl]');if(sp){confirmer('Retirer ce livre de la bibliothèque ?',function(){P.ajouts=P.ajouts.filter(function(z){return z.id!==sp.dataset.supl});delete P.etat[sp.dataset.supl];delete P.notes[sp.dataset.supl];sauver();vueBiblio(c)});return}
+    var a=t.closest('[data-a]');if(!a)return;
+    if(a.dataset.a==='csv')telecharger('Bibliotheque-ouvrages.csv',BI.versCSV(P),'text/csv');
+    if(a.dataset.a==='pdf')imprimer(biblioHTML(liste,P),'Bibliotheque-ouvrages.pdf',{pageSize:'A4'});
+    if(a.dataset.a==='ajout')voile('<h4>Ajouter un livre</h4><div class="ch"><label>Titre</label><input id="nt"></div><div class="ch"><label>Auteur(s)</label><input id="na"></div><div class="ch"><label>Éditeur</label><input id="ne"></div><div class="ch"><label>Année</label><input id="ny"></div>'+
+      '<div class="ch"><label>Thème</label><select id="nth">'+Object.keys(BI.THEMES).map(function(k){return '<option value="'+k+'">'+BI.THEMES[k]+'</option>'}).join('')+'</select></div><div class="ch"><label>Lien (facultatif)</label><input id="nl" placeholder="https://…"></div><div class="ch"><label>De quoi il parle</label><textarea id="nr" rows="2"></textarea></div>'+
+      '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px"><button class="btn" data-n>Annuler</button><button class="btn p" data-o>Ajouter</button></div>',function(w){
+      $('[data-n]',w).onclick=function(){w.remove()};$('[data-o]',w).onclick=function(){var ti=$('#nt',w).value.trim();if(!ti)return toast('Indique au moins le titre.');var li=$('#nl',w).value.trim();
+        P.ajouts.push({id:'perso-'+uid(),perso:true,titre:ti,auteurs:$('#na',w).value.trim()||'Auteur inconnu',editeur:$('#ne',w).value.trim()||'—',annee:$('#ny',w).value.trim(),themes:[$('#nth',w).value],niveau:2,gratuit:!!li,lien:/^https?:\/\//.test(li)?li:'',etat:'perso',resume:$('#nr',w).value.trim(),rubriques:[]});
+        sauver();w.remove();vueBiblio(c);toast('Livre ajouté.')}})};
+}
+function biblioHTML(liste,P){var reg=D.reglages||{};
+  var css='body{font-family:Inter,Arial,sans-serif;font-size:10pt;color:#111}h1{color:#1F7A52;font-size:16pt;margin:0 0 4px}h2{font-size:12pt;border-bottom:1px solid #1F7A52;margin:14px 0 6px}.l{margin:0 0 8px;page-break-inside:avoid}.s{color:#555;font-size:9pt}';
+  var par={};liste.forEach(function(b){var t=b.themes[0];(par[t]=par[t]||[]).push(b)});
+  return '<style>'+css+'</style><div style="display:flex;justify-content:space-between"><b style="color:#1F7A52">'+esc(reg.entreprise||'')+'</b><span>'+new Date().toLocaleDateString('fr-FR')+'</span></div><h1>Bibliothèque d’ouvrages — petits barrages et seuils</h1><div class="s">La Force du Ruisseau '+VERSION+' · '+liste.length+' ouvrages</div>'+
+    Object.keys(BI.THEMES).filter(function(t){return par[t]}).map(function(t){return '<h2>'+BI.THEMES[t]+'</h2>'+par[t].map(function(b){return '<div class="l"><b>'+esc(b.titre)+'</b><br><span class="s">'+esc(BI.citation(b))+(b.lien?' — gratuit : '+esc(b.lien):'')+(P.etat[b.id]?' — '+ETATS_B[P.etat[b.id]]:'')+'</span>'+(b.resume?'<br>'+esc(b.resume):'')+(P.notes[b.id]?'<br><i>Mes notes : '+esc(P.notes[b.id])+'</i>':'')+'</div>'}).join('')}).join('')}
+
+/* ================= 2.0 : note de calcul ================= */
+var NOTE_EXTRA={};
+function vueNote(c){
+  var s=scenario();if(!s){c.innerHTML='<div class="vide">Ouvre d’abord une étude.</div>';return}
+  var R=resultat(s),cle=JSON.stringify(s),ex=NOTE_EXTRA[cle]||{};
+  var PI=window.FDR_PHOTOS_IHM;if(PI)PI.precharger(etude(),'note',function(){if(IHM.vue==='note')vueNote(c)});
+  var html=FDR_NOTE.note(R,etude(),D.reglages,{sens:ex.sens,mc:ex.mc,version:VERSION,biblio:window.FDR_BIBLIO?FDR_BIBLIO.pourResultat(R):null,photos:PI?PI.pourDocuments(etude(),'note'):null});
+  c.innerHTML='<div class="carte" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px"><b>'+esc(s.nom)+'</b>'+tag(R.etat)+'<span style="flex:1"></span>'+
+    '<button class="btn s" data-a="fiab">'+(ex.mc?'Fiabilité incluse ✔':'Ajouter sensibilité + Monte-Carlo')+'</button><button class="btn p s" data-a="pdf">Note de calcul PDF</button></div>'+
+    '<div class="carte" style="background:#fff;color:#111;max-width:900px;margin:auto;padding:28px">'+html+'</div>';
+  c.oninput=null;c.onchange=null;
+  c.onclick=function(ev){var a=ev.target.closest('[data-a]');if(!a)return;
+    if(a.dataset.a==='fiab'){toast('Calcul de fiabilité (2 000 tirages)…');setTimeout(function(){NOTE_EXTRA[cle]={sens:F.sensibilite(s),mc:F.monteCarlo(s,2000,20261203)};vueNote(c)},30)}
+    if(a.dataset.a==='pdf')imprimer(html,'Note-de-calcul-'+(etude().nom+'-'+s.nom).replace(/[^\w\- ]+/g,'').slice(0,60)+'.pdf',{pageSize:'A4'})};
+}
+
+/* ================= 2.0 : blocs de calcul supplémentaires ================= */
+function blocSol(R){
+  var s=R.s,h='';
+  if(R.portance){h+='<div class="carte" style="margin-bottom:12px;overflow:auto"><h3>Portance du sol (EN 1997-1, annexe D)</h3><table class="t"><thead><tr><th>Cas</th><th class="n">B′ (m)</th><th class="n">iq</th><th class="n">q ult (kPa)</th><th class="n">V/B′ (kPa)</th><th class="n">Sécurité</th><th></th></tr></thead><tbody>'+
+    R.portance.map(function(p,k){if(!p)return '<tr><td>'+esc(R.cas[k].libelle)+'</td><td colspan="6">soulèvement</td></tr>';return '<tr><td>'+esc(R.cas[k].libelle)+'</td><td class="n">'+fmt(p.Bp,2)+'</td><td class="n">'+fmt(p.iq,3)+'</td><td class="n">'+fmt(p.qult,0)+'</td><td class="n">'+fmt(p.qd,1)+'</td><td class="n">'+fmt(p.fs,2)+'</td><td>'+tag(p.fs>=3?'ok':p.fs>=2?'limite':'ko')+'</td></tr>'}).join('')+'</tbody></table><div class="sous">Nq = '+fmt(R.portance[0]?R.portance[0].Nq:0,2)+' · Nc = '+fmt(R.portance[0]?R.portance[0].Nc:0,2)+' · Nγ = '+fmt(R.portance[0]?R.portance[0].Ng:0,2)+' pour φ′ = '+fmt(s.solPhi,1)+'°, c′ = '+fmt(s.solC,1)+' kPa.</div></div>'}
+  h+='<div class="carte" style="margin-bottom:12px"><h3>Stabilité des berges et des talus (Bishop simplifié)</h3><div class="grille g2">'+R.bishop.map(function(b,k){var vis=k===1?1.2:k===2?1.3:1.5;return '<div>'+mini(esc(b.libelle),fmt(b.F,2),'visé ≥ '+fmt(vis,1)+' — '+(b.F>=vis?'vérifié':'insuffisant'))+bishopSVG(b)+'</div>'}).join('')+'</div></div>';
+  return h;
+}
+function bishopSVG(b){
+  if(!b.geo||!b.R)return '';var pts=b.geo.pts,xs=pts.map(function(p){return p[0]}),ys=pts.map(function(p){return p[1]});
+  var x0=Math.max(Math.min.apply(null,xs),b.xc-b.R-0.5),x1=Math.min(Math.max.apply(null,xs),b.xc+b.R+0.5),y0=Math.min.apply(null,ys)-0.3-(b.R-(b.yc-Math.min.apply(null,ys)))*0,y1=b.yc+0.3,W=360,H=180;
+  y0=Math.min(y0,b.yc-b.R-0.2);var k=Math.min(W/(x1-x0),H/(y1-y0)),X=function(x){return (x-x0)*k},Y=function(y){return H-(y-y0)*k};
+  var o='<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;background:var(--surf2);border-radius:6px;margin-top:6px"><polygon points="'+pts.map(function(p){return X(p[0])+','+Y(p[1])}).join(' ')+' '+X(pts[pts.length-1][0])+','+H+' '+X(pts[0][0])+','+H+'" fill="#d9c7a7"/>';
+  if(b.geo.zext>0.01)o+='<rect x="0" y="'+Y(b.geo.zext)+'" width="'+W+'" height="'+(Y(0)-Y(b.geo.zext))+'" fill="rgba(59,130,196,.25)"/>';
+  if(b.geo.zint!=null)o+='<line x1="0" y1="'+Y(b.geo.zint)+'" x2="'+W+'" y2="'+Y(b.geo.zint)+'" stroke="#3B82C4" stroke-dasharray="4 3"/>';
+  o+='<path d="M'+X(b.xa)+' '+Y(b.yc-Math.sqrt(Math.max(0,b.R*b.R-(b.xa-b.xc)*(b.xa-b.xc))))+' A'+(b.R*k)+' '+(b.R*k)+' 0 0 0 '+X(b.xb)+' '+Y(b.yc-Math.sqrt(Math.max(0,b.R*b.R-(b.xb-b.xc)*(b.xb-b.xc))))+'" stroke="#B83A2E" stroke-width="2" fill="none"/><circle cx="'+X(b.xc)+'" cy="'+Y(b.yc)+'" r="3" fill="#B83A2E"/></svg>';
+  return o;
+}
+function blocInfiltration(R){
+  var i=R.infiltration;
+  return blocErosion(R)+'<div class="carte" style="margin-top:12px"><h3>Gradient de sortie (Khosla) et débit de fuite</h3><div class="grille g4">'+mini('Gradient de sortie',fmt(i.GE,3),'admissible '+fmt(i.adm,3))+mini('Sécurité au soulèvement',fmt(i.fs,1),'i_c = '+fmt(i.ic,2))+mini('Paramètre α = b/d',fmt(i.alpha,1),'b '+fmt(i.b,2)+' m · d '+fmt(i.d,2)+' m')+mini('Débit de fuite',fmt(i.qFuite*1000,2)+' L/s','k = '+i.k.toExponential(1)+' m/s')+'</div>'+
+    (i.traverse?'<div class="sous" style="margin-top:6px">L’ouvrage est perméable : une partie de l’eau le traverse, c’est normal si le géotextile retient les fines.</div>':'')+(i.qFuiteDigue>0?'<div class="sous">Débit à travers la digue (Dupuit) : '+fmt(i.qFuiteDigue*1000,2)+' L/s.</div>':'')+'</div>';
+}
+function blocEcran(R){
+  var b=R.blum,s=R.s;if(!b)return '<div class="vide">Réservé aux écrans (madriers, palplanches).</div>';
+  return '<div class="grille g4">'+carte2('Fiche nécessaire',fmt(b.Dreq,2)+' m','équilibre '+fmt(b.D0,2)+' m × 1,2')+carte2('Fiche prévue',fmt(s.fiche,2)+' m',b.ok?'suffisante':'insuffisante')+carte2('Moment maxi',fmt(b.Mmax,2)+' kN·m/m','à '+fmt(b.zMmax,2)+' m sous le fond')+
+    (s.type==='palplanches'?carte2('Module de flexion',fmt(b.Wacier,0)+' cm³/m','acier S235'):carte2('Pieux',fmt(b.dPieuReq*100,0)+' cm','nécessaires (prévu '+fmt(s.pieuD*100,0)+' cm)'))+'</div>'+
+    '<div class="info" style="margin-top:12px">Méthode de Blum : poussée de l’eau et des terres côté amont, butée réduite (÷ 1,5) côté aval, équilibre des moments au pied puis fiche × 1,2. Ka = '+fmt(b.Ka,3)+', Kp = '+fmt(b.Kp,3)+'.</div>';
+}
+function blocAccid(R){
+  var se=R.seisme,em=R.embacle,s=R.s;
+  var h='<div class="carte" style="margin-bottom:12px"><h3>Séisme — zone '+s.zoneSismique+' (agr = '+fmt(se.ag,1)+' m/s²)</h3><div class="grille g4">'+mini('kh',fmt(se.kh,3),'kv = '+fmt(se.kv,3))+mini('Westergaard',fmt(se.Pe,2)+' kN','à '+fmt(se.zPe,2)+' m')+(se.FSg!=null?mini('Glissement',fmt(se.FSg,2),'visé ≥ 1,1')+mini('Renversement',fmt(se.FSr,2),'visé ≥ 1,1'):mini('Effort par pieu',fmt(se.effortPieu,2)+' kN',''))+'</div></div>';
+  h+='<div class="carte"><h3>Embâcle en crue '+(s.embacle?'':'<span class="aide">non activé (case dans le formulaire)</span>')+'</h3>'+(em?'<div class="grille g4">'+mini('Vitesse',fmt(em.v,2)+' m/s','')+mini('Choc d’un tronc',fmt(em.Fchoc,1)+' kN',fmt(em.masse,0)+' kg')+mini('Radeau de débris',fmt(em.Fdeb,1)+' kN','Cd 1,4')+(em.FSg!=null?mini('Glissement / renversement',fmt(em.FSg,2)+' / '+fmt(em.FSr,2),'visé ≥ 1,1'):mini('Effort par pieu',fmt(em.effortPieu,2)+' kN',''))+'</div>':'<div class="sous">Coche « Embâcle » pour vérifier l’ouvrage contre un tronc ou un amas de branches.</div>')+'</div>';
+  return h+'<div class="info" style="margin-top:12px">Accélérations du zonage réglementaire (arrêté du 22/10/2010). Choc d’embâcle : arrêt du tronc en 0,1 s '+(window.Qualite?Qualite.badge('a-confirmer',{origine:'Hypothèse d’ordre de grandeur'}):'')+'.</div>';
+}
+function blocEC7(R){
+  if(!R.ec7||!R.ec7.length)return '<div class="vide">Réservé aux ouvrages poids.</div>';
+  return R.ec7.map(function(lst,k){return '<div class="carte" style="margin-bottom:12px;overflow:auto"><h3>'+esc(R.cas[k].libelle)+'</h3><table class="t"><thead><tr><th>Approche</th><th class="n">Glissement</th><th class="n">Portance</th><th class="n">Renversement EQU</th></tr></thead><tbody>'+
+    lst.map(function(a){var t=function(v){return '<span style="color:var(--'+(v<=1?'ok':'ko')+')">'+fmt(v*100,0)+' %</span>'};return '<tr><td>'+esc(a.nom)+'</td><td class="n">'+t(a.tauxG)+'</td><td class="n">'+t(a.tauxV)+'</td><td class="n">'+t(a.tauxR)+'</td></tr>'}).join('')+'</tbody></table></div>'}).join('')+
+    '<div class="info">Taux = action de calcul / résistance de calcul (≤ 100 % vérifié). A1 : ×1,35 sur les actions défavorables (eau, sous-pression) ; M2 : tan φ ÷ 1,25 ; R2 : glissement ÷ 1,1, portance ÷ 1,4. Coche « Vérification Eurocode 7 » et choisis l’approche pour l’inclure dans le verdict.</div>';
+}
+var FIAB={};
+function blocFiab(R){
+  var s=R.s,cle=JSON.stringify(s),f=FIAB[cle];
+  if(!f)return '<div class="carte"><p>La sensibilité (11 paramètres à ±20 %) et la simulation de Monte-Carlo (2 000 tirages : frottement, poids volumique, sous-pression, crue, angle des sédiments, résistance du bois) prennent quelques secondes.</p><button class="btn p" data-a="fiab">Lancer l’analyse de fiabilité</button></div>';
+  var mx=Math.max.apply(null,f.sens.map(function(x){return Math.max(x.moins20,x.plus20)}).concat([f.sens.length?f.sens[0].base*1.5:2]));
+  var h='<div class="grille g4">'+carte2('Probabilité de rupture',(f.mc.pf*100).toFixed(2).replace('.',',')+' %',f.mc.n+' tirages')+carte2('Indice de fiabilité β',fmt(f.mc.beta,2),'β ≥ 3 : bonne fiabilité')+carte2('Coefficient moyen',fmt(f.mc.moyenne,2),'écart-type '+fmt(f.mc.ecartType,2))+carte2('Fractile 5 %',fmt(f.mc.p5,2),'95 % des cas au-dessus')+'</div>';
+  h+='<div class="carte" style="margin-top:12px"><h3>Paramètres qui comptent le plus <span class="aide">coefficient mini en crue, −20 % / +20 %</span></h3>'+f.sens.map(function(x){var a=Math.min(x.moins20,x.plus20),b=Math.max(x.moins20,x.plus20);return '<div style="display:grid;grid-template-columns:170px 1fr 120px;gap:8px;align-items:center;margin:5px 0;font-size:12.5px"><span>'+esc(x.nom)+'</span><div style="position:relative;height:12px;background:var(--surf2);border-radius:4px"><i style="position:absolute;left:'+(a/mx*100)+'%;width:'+Math.max(0.5,(b-a)/mx*100)+'%;top:0;bottom:0;background:var(--acc);border-radius:4px"></i><i style="position:absolute;left:'+(x.base/mx*100)+'%;width:2px;top:-3px;bottom:-3px;background:var(--txt)"></i><i style="position:absolute;left:'+(1/mx*100)+'%;width:2px;top:-3px;bottom:-3px;background:var(--ko)"></i></div><span class="n" style="text-align:right">'+fmt(x.moins20,2)+' → '+fmt(x.plus20,2)+'</span></div>'}).join('')+'<div class="sous">Trait noir : valeur de référence · trait rouge : rupture (1,0).</div></div>';
+  return h;
+}
+
+/* ================= 2.0 : hydrogramme et laminage (vue Débits) ================= */
+function blocLaminage(){
+  var s=scenario();if(!s)return '';var l=resultat(s).laminage,W=640,H=200,tmax=l.serie[l.serie.length-1].t,qmax=Math.max(l.Qpic,0.001)*1.1;
+  var X=function(t){return 40+(t/tmax)*(W-50)},Y=function(q){return H-25-(q/qmax)*(H-40)};
+  var p=function(k){return l.serie.map(function(x,i){return (i?'L':'M')+X(x.t).toFixed(1)+' '+Y(x[k]).toFixed(1)}).join(' ')};
+  return '<h2 style="margin:22px 0 10px;font-size:17px">Hydrogramme de crue et laminage</h2><div class="carte"><div class="grille g4">'+mini('Pointe entrante',fmt(l.Qpic,2)+' m³/s','à '+fmt(l.tp*60,0)+' min')+mini('Pointe sortante',fmt(l.Opic,2)+' m³/s','écrêtement '+fmt(l.attenuation*100,1)+' %')+mini('Volume de la crue',fmt(l.volumeCrue,0)+' m³','retenue '+fmt(l.volumeRetenue,0)+' m³')+mini('Cote maxi',fmt(l.Zpic,2)+' m','retard '+fmt(l.retard*60,0)+' min')+'</div>'+
+    '<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;margin-top:10px"><line x1="40" y1="'+(H-25)+'" x2="'+(W-10)+'" y2="'+(H-25)+'" stroke="#999"/><line x1="40" y1="10" x2="40" y2="'+(H-25)+'" stroke="#999"/><path d="'+p('I')+'" stroke="#C2571A" stroke-width="2" fill="none"/><path d="'+p('O')+'" stroke="#2F75B5" stroke-width="2" fill="none" stroke-dasharray="6 3"/>'+
+    '<text x="44" y="20" font-size="11" fill="#C2571A">entrée</text><text x="94" y="20" font-size="11" fill="#2F75B5">sortie</text><text x="'+(W-10)+'" y="'+(H-8)+'" font-size="11" text-anchor="end" fill="#666">'+fmt(tmax,1)+' h</text><text x="36" y="16" font-size="11" text-anchor="end" fill="#666">'+fmt(qmax,1)+'</text></svg>'+
+    '<div class="sous">Hydrogramme triangulaire (montée = temps de concentration, base = 2,67 × montée) propagé dans la retenue par Runge-Kutta. Un petit seuil n’écrête presque pas : les calculs gardent la pointe entrante.</div></div>';
+}
+
+/* ================= Démarrage ================= */
+function init(){
+  charger();appliquerTheme();dessinerMenus();
+  $('#etat-ver').textContent='La Force du Ruisseau '+VERSION;
+  $('#etat-mode').textContent=REDUIT?'Page Claude — mode réduit':'Application installée';
+  function enLigne(){$('#etat-res').innerHTML='<i class="pt" style="background:'+(navigator.onLine?'var(--ok)':'var(--txt2)')+'"></i>'+(navigator.onLine?'En ligne':'Hors ligne')}
+  enLigne();window.addEventListener('online',enLigne);window.addEventListener('offline',enLigne);
+  $('#nav').onclick=$('#nav-bas').onclick=function(ev){var b=ev.target.closest('button');if(!b)return;if(b.id==='btn-replier'){IHM.replie=!IHM.replie;dessinerNav();sauver();return}aller(b.dataset.vue)};
+  $('#menus').onclick=function(ev){var c=ev.target.closest('[data-cmd]');if(c)return commande(c.dataset.cmd);var m=ev.target.closest('.menus>div');if(m){var o=m.classList.contains('ouvert');$$('.menus>div').forEach(function(d){d.classList.remove('ouvert')});if(!o)m.classList.add('ouvert')}};
+  document.addEventListener('mousedown',function(ev){if(!ev.target.closest('.menus'))$$('.menus>div').forEach(function(d){d.classList.remove('ouvert')})});
+  $('#btn-recherche').onclick=ouvrirRecherche;$('#btn-nouveau').onclick=nouvelleEtude;
+  $('#btn-export').onclick=function(){voile('<h4>Exporter</h4><div style="display:grid;gap:8px"><button class="btn" data-x="pdf">📄 Fiche PDF du scénario ouvert</button><button class="btn" data-x="csv">📊 Résultats de l’étude (CSV / Excel)</button><button class="btn" data-x="export-json">💾 Sauvegarde complète (JSON)</button></div>',function(v){v.onclick=function(ev){var b=ev.target.closest('[data-x]');if(b){v.remove();commande(b.dataset.x)}}})};
+  $('#profil').onclick=function(){aller('reglages')};
+  $('#profil').textContent=(D.reglages.nom||'DB').split(/\s+/).map(function(x){return x[0]}).join('').slice(0,2).toUpperCase();
+  document.addEventListener('keydown',function(ev){var k=ev.key.toLowerCase(),c=ev.ctrlKey||ev.metaKey;if(!c)return;
+    if(k==='k'||k==='f'){ev.preventDefault();ouvrirRecherche()}else if(k==='n'){ev.preventDefault();nouvelleEtude()}else if(k==='s'){ev.preventDefault();exporterJSON()}else if(k==='p'){ev.preventDefault();exporterPDF()}});
+  if(REDUIT){var b=document.createElement('span');b.className='tag limite';b.style.cursor='help';b.textContent='Mode réduit';b.title='Page Claude : tes études restent dans ce navigateur. Pour retrouver celles de l’appli, importe ta sauvegarde (Sauvegarde › Importer). L’IA passe par Claude.';$('.haut').insertBefore(b,$('#btn-recherche'));}
+  dessiner();
+  setTimeout(function(){var d=$('#demarrage');d.style.opacity=0;setTimeout(function(){d.remove()},400)},window.__BANC_ESSAI__?0:700);
+}
+window.FDR_IHM={ihm:function(){return IHM},schema:schema,ficheHTML:ficheHTML,resultat:resultat,donnees:function(){return D},migrer:migrer,aller:aller};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script>
+<script src="qualite/qualite.js"></script>
+<script src="qualite/journal.js"></script>
+<script src="qualite/reference-figee.js"></script>
+<script src="qualite/cas-reels.js"></script>
+<script src="qualite/cas-reference.js"></script>
+</body>
+</html>

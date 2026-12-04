@@ -1,0 +1,54 @@
+LA FORCE DU RUISSEAU — version 2.2.0
+Poussée de l'eau, stabilité des seuils et barrages de ruisseau, crue, puissance et micro-centrale.
+Suite Chantier — Didier Beltran
+
+1. INSTALLER
+   Le plus simple : sur GitHub (didail84/la-force-du-ruisseau), onglet « Releases »,
+   télécharge le fichier qui correspond à ton ordinateur :
+     - Windows : LaForceDuRuisseau-2.2.0-win-x64.exe  → double-clic, « Suivant ».
+     - Mac     : LaForceDuRuisseau-2.2.0-mac-x64.dmg  → glisse l'appli dans Applications.
+
+   Premier lancement (l'appli n'est pas signée par Apple ou Microsoft) :
+     - Windows : « Windows a protégé votre ordinateur » → « Informations complémentaires » → « Exécuter quand même ».
+     - Mac : clic droit sur l'appli → « Ouvrir » → « Ouvrir ». (Une seule fois.)
+
+   En secours (sans GitHub) : dézippe ce kit puis double-clic sur
+     - Installer_Windows.bat  (Windows)
+     - Installer_Mac.command  (Mac — si le Mac refuse : clic droit → Ouvrir)
+   Le script installe Node.js si besoin, construit l'appli et l'ouvre.
+
+2. PREMIERS RÉGLAGES
+   - Réglages › Identité des fiches PDF : nom de l'entreprise (en-tête des fiches).
+   - Réglages › Clé Gemini (facultatif, gratuite) : aistudio.google.com/apikey
+     pour le bouton « Conseil IA ».
+
+3. UTILISER
+   Nouvelle étude (Ctrl+N) → le ruisseau (largeur, pente, débits) → l'ouvrage
+   (type, hauteur, base, crête) → lis le verdict sur les 3 cas : débit courant,
+   crue, crue sans eau à l'aval. Ajoute des scénarios pour comparer.
+   Le bouton 🛡 en bas à gauche (Ctrl+Maj+Q) montre le contrôle qualité.
+
+4. TES DONNÉES
+   Enregistrées automatiquement sur l'ordinateur (dossier de l'appli :
+   Windows %APPDATA%\La Force du Ruisseau — Mac ~/Library/Application Support/La Force du Ruisseau).
+   Sauvegarde › « Enregistrer la sauvegarde » crée un fichier .json à garder
+   (clé USB, NAS) ; « Importer » le recharge, aussi dans la page Claude.
+   Les mises à jour ne touchent jamais tes études.
+   Les PHOTOS et les modèles 3D sont rangés à part, dans le sous-dossier « photos »
+   du même dossier (bouton « Dossier des photos » dans Photos du site).
+   Pour tout garder d'un coup : Sauvegarde › « Enregistrer la sauvegarde complète »
+   (fichier .zip avec études + photos + modèles), et « Restaurer » pour la recharger.
+
+3 bis. PHOTOS DU SITE
+   Ajoute tes photos (glisser-déposer). Pour mesurer sur une photo, pose d'abord
+   un étalon : une mire, un mètre déplié ou un madrier dont tu connais la longueur,
+   dans le plan de ce que tu mesures. Le profil en travers se trace d'une rive à
+   l'autre, photo prise de l'amont ou de l'aval, bien en face.
+   Le photomontage demande 4 points au sol : les 4 coins du futur ouvrage.
+   Modèle 3D : fichier OBJ ou PLY fait sur PC (Meshroom, COLMAP) ou par une appli
+   de scan ; le Mac de 2011 ne peut pas le calculer lui-même.
+
+5. IMPORTANT
+   Logiciel de pré-dimensionnement. Tout ouvrage important (plus de 1 m,
+   habitations à l'aval) doit être validé par un bureau d'études, et un ouvrage
+   dans un cours d'eau relève de la loi sur l'eau (DDT, police de l'eau).

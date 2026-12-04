@@ -1,0 +1,17 @@
+'use strict';
+/* Pont entre la page et l'ordinateur : seulement les fonctions dont l'appli a besoin. */
+const {contextBridge, ipcRenderer} = require('electron');
+
+const arg = process.argv.find((a) => a.startsWith('--desk-api='));
+const name = arg ? arg.slice('--desk-api='.length) : '';
+
+if (/^[A-Za-z_$][\w$]*$/.test(name)) {
+  contextBridge.exposeInMainWorld(name, {
+    pdf: (nom, format) => ipcRenderer.invoke('desk:pdf', nom, format),
+    photoEcrire: (id, data) => ipcRenderer.invoke('desk:photo-ecrire', id, data),
+    photoLire: (id) => ipcRenderer.invoke('desk:photo-lire', id),
+    photoSupprimer: (id) => ipcRenderer.invoke('desk:photo-supprimer', id),
+    photoDossier: () => ipcRenderer.invoke('desk:photo-dossier'),
+    version: () => process.versions.electron
+  });
+}

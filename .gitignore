@@ -1,0 +1,4 @@
+node_modules/
+dist/
+controle-qualite.json
+.DS_Store
