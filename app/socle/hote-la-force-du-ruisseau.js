@@ -13,7 +13,7 @@
   'use strict';
   var SC = window.Socle;
   if (!SC) return;
-  var VERSION = '2.3.0';
+  var VERSION = '2.4.0';
 
   SC.init({
     logiciel: 'La Force du Ruisseau', version: VERSION, suite: 'chantier',
@@ -65,4 +65,19 @@
   /* ---------- Aide ---------- */
   SC.aide.page({titre: 'Sauvegardes, annuler, corbeille', texte: 'Bouton « ⚙ Sauvegardes et réglages » en bas (ou Ctrl+,) › Sauvegardes : une copie par jour, une toutes les 30 minutes si quelque chose a changé, une avant chaque mise à jour, dans Documents/Didail/Sauvegardes. Ctrl+Z annule la dernière modification des études, Ctrl+Maj+Z la rétablit. La sauvegarde complète .zip (avec les photos) reste dans le menu Sauvegarde.'});
   SC.aide.page({titre: 'Chantiers partagés', texte: 'Le chantier indiqué dans chaque étude est partagé avec Roseau Gestion, PhotoMaster, la Vigie des Risques… (fichier Documents/Didail/base-commune.json). Rien n’est jamais écrasé.'});
+
+  /* ---------- Socle 3.0 : Le Carrefour — nouveautés, prochainement, liens avec les autres logiciels ---------- */
+  SC.conf.nouveautes = [{version: '2.4.0', date: '2026-12-05', lignes: [
+    {texte: 'Le Carrefour (Ctrl+Maj+K) : tous vos logiciels en tuiles, « Reprendre » là où vous en étiez, chercher dans tous les logiciels, santé de l’ensemble, copie de toutes les sauvegardes sur clé USB ou NAS.', aller: function () { window.Socle.carrefour.ouvrir(); }},
+    {texte: 'Réglages communs : thème, taille du texte, densité, langue, niveau d’affichage, clé de l’assistant IA, code de verrouillage, profils et en-tête société (PDF, devis) — changés une fois, appliqués dans tous les logiciels.', aller: function () { window.Socle.ui.reglages('communs'); }},
+    {texte: 'Fenêtre : Ctrl+Alt+← → ↑ ↓ rangent la fenêtre sur une moitié de l’écran (Ctrl+Alt+Entrée : grande), bords des panneaux à tirer à la souris, dispositions mémorisées, mode chantier à gros boutons (Ctrl+Alt+M).', aller: function () { window.Socle.fenetre.ouvrirDispositions(); }},
+    'Passer d’un logiciel à l’autre : Ctrl+Maj+1 à 9 pour vos favoris, « Côte à côte » pour en ouvrir un à droite de celui-ci, fiche chantier commune, presse-papiers chantier.',
+    'Niveau d’affichage des calculs : Simple (la réponse en clair), Détail ou Expert (Réglages communs › Affichage).',
+    {texte: 'Prochainement : votez pour les nouveautés qui vous serviraient et notez vos idées (Ctrl+K › « Mon idée »).', aller: function () { window.Socle.carrefour.ouvrirProchainement(); }}
+  ]}].concat(SC.conf.nouveautes || []);
+  SC.conf.prochainement = [
+    {id: "remous", titre: "Courbe de remous", texte: "Hauteur d’eau en amont du seuil sur toute la retenue (Manning multi-sections)."},
+    {id: "poissons", titre: "Passe à poissons dimensionnée", texte: "Bassins successifs, chutes et débit d’attrait."},
+    {id: "production", titre: "Production annuelle d’électricité", texte: "Selon la courbe des débits classés du ruisseau."}
+  ];
 })();

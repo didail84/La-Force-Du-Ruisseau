@@ -1,5 +1,8 @@
 /* La Force du Ruisseau — historique des versions (affiché dans 🛡 › Versions). Le plus récent en premier. */
 window.QUALITE_JOURNAL = [
+  {version: '2.4.0', date: '2026-12-05', lignes: [
+    'Socle 3.0 « Le Carrefour » : réglages communs à tous les logiciels, Ctrl+Maj+K pour passer d’un logiciel à l’autre, rangement de la fenêtre (Ctrl+Alt+flèches), panneaux redimensionnables, mode chantier, presse-papiers chantier, Quoi de neuf, Prochainement et Mon idée.'
+  ]},
   {version: '2.3.0', date: '2026-12-04', lignes: [
     'Socle commun des logiciels de Didier : bouton « ⚙ Sauvegardes et réglages » en bas (ou Ctrl+,) — sauvegardes automatiques dans Documents/Didail/Sauvegardes (une par jour, toutes les 30 min si modifié, avant chaque mise à jour), restauration en un clic, 2ᵉ copie vers un NAS ou Drive.',
     'Annuler / Rétablir (Ctrl+Z / Ctrl+Maj+Z) sur les études, corbeille 30 jours.',
