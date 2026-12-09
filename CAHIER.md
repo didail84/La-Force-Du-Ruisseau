@@ -61,6 +61,7 @@ Laissé au bureau d'études : 2D, séisme, transport de sédiments, stabilité g
 
 ## Historique
 
+- 2026-12-09 — **2.4.1** : série de tests commune (socle 3.1) ; Fiabilité : une hauteur ou une dimension impossible (ex. 99 999 999 999 m) ne fige plus le logiciel : la valeur est ramenée à sa limite et signalée ; Maquette 3D : au-delà de 4 000 cages, un bloc par rangée (évite le plantage de la fenêtre sur un très grand ouvrage) ; Banc d’essai : 4 nouveaux cas (sédiments, séisme, pieux bois, laminage de crue) ajoutés grâce au « test du test »
 - 2026-12-05 — **2.4.0** : socle 3.0.0 « Le Carrefour » (réglages communs, registre et lancement des logiciels, Ctrl+Maj+K, rangement de la fenêtre, panneaux redimensionnables, dispositions, mode chantier, presse-papiers chantier, envois entre logiciels, Quoi de neuf, Prochainement, Mon idée, astuces, santé).
 - **1.0.0** (03/12/2026) — première version. Banc d'essai : 25/25 cas, 204 contrôles.
 - **2.3.0** (04/12/2026) — socle commun 2.0.1 en mode intégré : sauvegardes automatiques (Documents/Didail/Sauvegardes) et restauration, Ctrl+Z / Ctrl+Maj+Z sur les études, corbeille 30 jours, base commune (chantier de chaque étude partagé), plantages, verrouillage, mode démo ; bouton « ⚙ Sauvegardes et réglages » dans la barre d'état ; Ctrl+K, thème, 🛡 et sauvegarde .zip du logiciel conservés. Nouveau cas du banc « 2.3 — Socle commun branché » ; `npm test` lance aussi le banc du socle (68 cas).

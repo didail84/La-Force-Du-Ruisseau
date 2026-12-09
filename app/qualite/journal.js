@@ -1,5 +1,10 @@
 /* La Force du Ruisseau — historique des versions (affiché dans 🛡 › Versions). Le plus récent en premier. */
 window.QUALITE_JOURNAL = [
+  {version: '2.4.1', date: '2026-12-09', lignes: [
+    "Fiabilité : une hauteur ou une dimension impossible (ex. 99 999 999 999 m) ne fige plus le logiciel : la valeur est ramenée à sa limite et signalée.",
+    "Maquette 3D : au-delà de 4 000 cages, un bloc par rangée (évite le plantage de la fenêtre sur un très grand ouvrage).",
+    "Banc d’essai : 4 nouveaux cas (sédiments, séisme, pieux bois, laminage de crue) ajoutés grâce au « test du test »."
+  ]},
   {version: '2.4.0', date: '2026-12-05', lignes: [
     'Socle 3.0 « Le Carrefour » : réglages communs à tous les logiciels, Ctrl+Maj+K pour passer d’un logiciel à l’autre, rangement de la fenêtre (Ctrl+Alt+flèches), panneaux redimensionnables, mode chantier, presse-papiers chantier, Quoi de neuf, Prochainement et Mon idée.'
   ]},

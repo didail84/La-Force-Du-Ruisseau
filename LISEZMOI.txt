@@ -1,12 +1,12 @@
-LA FORCE DU RUISSEAU — version 2.4.0
+LA FORCE DU RUISSEAU — version 2.4.1
 Poussée de l'eau, stabilité des seuils et barrages de ruisseau, crue, puissance et micro-centrale.
 Suite Chantier — Didier Beltran
 
 1. INSTALLER
    Le plus simple : sur GitHub (didail84/la-force-du-ruisseau), onglet « Releases »,
    télécharge le fichier qui correspond à ton ordinateur :
-     - Windows : LaForceDuRuisseau-2.4.0-win-x64.exe  → double-clic, « Suivant ».
-     - Mac     : LaForceDuRuisseau-2.4.0-mac-x64.dmg  → glisse l'appli dans Applications.
+     - Windows : LaForceDuRuisseau-2.4.1-win-x64.exe  → double-clic, « Suivant ».
+     - Mac     : LaForceDuRuisseau-2.4.1-mac-x64.dmg  → glisse l'appli dans Applications.
 
    Premier lancement (l'appli n'est pas signée par Apple ou Microsoft) :
      - Windows : « Windows a protégé votre ordinateur » → « Informations complémentaires » → « Exécuter quand même ».

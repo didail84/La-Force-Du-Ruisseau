@@ -178,15 +178,18 @@
       if (s.type === 'gabion') {
         var hr = s.hRang >= 0.75 ? 1 : 0.5, nR = Math.max(1, Math.round(s.H / hr)), mP = m2(TEX.pierres(), [1, 1]), mG = new THREE.MeshStandardMaterial({map: TEX.grillage(), transparent: true, alphaTest: 0.4, metalness: 0.7, roughness: 0.35, side: THREE.DoubleSide, clippingPlanes: plans});
         TEX.grillage().repeat.set(2, 2);
+        /* Garde-fou : au-delà de 4 000 cages, la maquette dessine un bloc par rangée (sinon des millions d'objets 3D bloquent l'ordinateur) */
+        var nCages = 0; segments.forEach(function (sg) { nCages += Math.ceil(Math.max(0, sg[1] - sg[0]) / 2); }); nCages *= nR * Math.max(1, Math.round((s.bb || 1)));
+        var simplifie = !(nCages <= 4000);
         for (var kR = 0; kR < nR; kR++) {
           var y0 = kR * hr, ym = y0 + hr / 2; if (y0 + hr > hMax + 1e-6) break;
-          var a = xu(ym), b = xd(ym), nL = Math.max(1, Math.round(b - a)), lw = (b - a) / nL;
+          var a = xu(ym), b = xd(ym), nL = simplifie ? 1 : Math.max(1, Math.round(b - a)), lw = (b - a) / nL;
           segments.forEach(function (sg) {
             if (y0 + hr > sg[2] + 1e-6) return;
             for (var li = 0; li < nL; li++) {
               var zc = sg[0], zf = sg[1];
               while (zc < zf - 0.05) {
-                var lg = Math.min(2, zf - zc), cx = a + (li + 0.5) * lw, cz = zc + lg / 2;
+                var lg = simplifie ? zf - zc : Math.min(2, zf - zc), cx = a + (li + 0.5) * lw, cz = zc + lg / 2;
                 var cage = boite(lw - 0.02, hr - 0.02, lg - 0.02, mP); cage.position.set(cx, y0 + hr / 2, cz); ouv.add(ombre(cage));
                 var fil = boite(lw, hr, lg, mG); fil.position.copy(cage.position); ouv.add(fil);
                 zc += lg;

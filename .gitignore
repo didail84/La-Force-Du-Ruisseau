@@ -3,3 +3,11 @@ dist/
 controle-qualite.json
 .DS_Store
 controle-socle.json
+
+# Clés et réglages locaux : jamais publiés
+.env
+.env.*
+# Rapport de la série commune (refait à chaque test)
+controle-serie.json
+controle-serie-complete.json
+tests/controle-test-du-test.json

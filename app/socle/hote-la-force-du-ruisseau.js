@@ -13,7 +13,7 @@
   'use strict';
   var SC = window.Socle;
   if (!SC) return;
-  var VERSION = '2.4.0';
+  var VERSION = '2.4.1';
 
   SC.init({
     logiciel: 'La Force du Ruisseau', version: VERSION, suite: 'chantier',
@@ -67,7 +67,11 @@
   SC.aide.page({titre: 'Chantiers partagés', texte: 'Le chantier indiqué dans chaque étude est partagé avec Roseau Gestion, PhotoMaster, la Vigie des Risques… (fichier Documents/Didail/base-commune.json). Rien n’est jamais écrasé.'});
 
   /* ---------- Socle 3.0 : Le Carrefour — nouveautés, prochainement, liens avec les autres logiciels ---------- */
-  SC.conf.nouveautes = [{version: '2.4.0', date: '2026-12-05', lignes: [
+  SC.conf.nouveautes = [{version: '2.4.1', date: '2026-12-09', lignes: [
+    'Fiabilité : une hauteur ou une dimension impossible (ex. 99 999 999 999 m) ne fige plus le logiciel : la valeur est ramenée à sa limite et signalée.',
+    'Maquette 3D : au-delà de 4 000 cages, un bloc par rangée (évite le plantage de la fenêtre sur un très grand ouvrage).',
+    'Banc d’essai : 4 nouveaux cas (sédiments, séisme, pieux bois, laminage de crue) ajoutés grâce au « test du test ».'
+  ]}, {version: '2.4.0', date: '2026-12-05', lignes: [
     {texte: 'Le Carrefour (Ctrl+Maj+K) : tous vos logiciels en tuiles, « Reprendre » là où vous en étiez, chercher dans tous les logiciels, santé de l’ensemble, copie de toutes les sauvegardes sur clé USB ou NAS.', aller: function () { window.Socle.carrefour.ouvrir(); }},
     {texte: 'Réglages communs : thème, taille du texte, densité, langue, niveau d’affichage, clé de l’assistant IA, code de verrouillage, profils et en-tête société (PDF, devis) — changés une fois, appliqués dans tous les logiciels.', aller: function () { window.Socle.ui.reglages('communs'); }},
     {texte: 'Fenêtre : Ctrl+Alt+← → ↑ ↓ rangent la fenêtre sur une moitié de l’écran (Ctrl+Alt+Entrée : grande), bords des panneaux à tirer à la souris, dispositions mémorisées, mode chantier à gros boutons (Ctrl+Alt+M).', aller: function () { window.Socle.fenetre.ouvrirDispositions(); }},

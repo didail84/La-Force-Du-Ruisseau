@@ -18,7 +18,7 @@
 
   Q.config({
     logiciel: 'La Force du Ruisseau',
-    version: '2.4.0',
+    version: '2.4.1',
     depot: 'didail84/la-force-du-ruisseau',
     couleur: '#1F7A52',
     sources: [
@@ -763,5 +763,56 @@
     Q.borne(s.rendement, {min: 0.1, max: 0.95, libelle: 'Rendement de la turbine'});
     if (s.Qc < s.Qn) Q.alerte('Le débit de crue (' + s.Qc + ' m³/s) est plus petit que le débit courant (' + s.Qn + ' m³/s) dans « ' + s.nom + ' ».');
     if (R.cas[0].famille === 'poids' && isFinite(R.cas[1].FSg)) Q.doubleCalcul('Glissement en crue de « ' + s.nom + ' »', R.cas[1].FSg, stabiliteIndependante(s, R.cas[1]).FSg, 1e-6);
+  });
+
+  /* ---------- 2.5 — Cas ajoutés par la série commune (test du test du 09/12/2026) ----------
+     Le « test du test » introduit de petites erreurs dans calculs.js : celles qui n'étaient pas vues
+     sont couvertes ici, par des valeurs calculées à la main ou un double calcul écrit à part. */
+  Q.cas('2.5 — Poussée des sédiments (Rankine) et son bras de levier', function (t) {
+    // φ = 30° → Ka = tan²(30°) = 1/3 ; γs = 18 kN/m³ ; hs = 0,60 m ; L = 4 m
+    // F = ½ × 1/3 × 18 × 0,60² × 4 = 4,32 kN ; appliquée au tiers de la hauteur : 0,20 m
+    var s = F.normaliser({type: 'gabion', hs: 0.6, phi: 30, gammaSed: 18, L: 4, H: 1.5, Qn: 0.2});
+    var r = F.cas(s, 'essai', s.Qn);
+    t.proche(r.Fsed, 4.32, 1e-9, 'poussée des sédiments (kN)');
+    t.proche(r.zSed, 0.2, 1e-9, 'bras de levier des sédiments (m)');
+    t.proche(r.T, r.Feau + r.Fsed - r.Faval, 1e-12, 'effort horizontal = eau amont + sédiments − eau aval');
+  });
+
+  Q.cas('2.5 — Séisme pseudo-statique (Westergaard, Eurocode 8)', function (t) {
+    // zone 3 : agr = 1,1 m/s² ; sol S = 1,2 → kh = 1,1 × 1,2 / 9,81 = 0,134557 ; kv = kh / 2
+    // H = 1,5 m (eau à la crête) ; L = 4 m → Pe = 7/12 × kh × 9,81 × 1,5² × 4 = 6,93 kN, à 0,4 × 1,5 = 0,60 m
+    var s = F.normaliser({type: 'gabion', hs: 0.6, phi: 30, gammaSed: 18, L: 4, H: 1.5, Qn: 0.2, zoneSismique: 3, solS: 1.2});
+    var r = F.cas(s, 'essai', s.Qn);
+    var e = F.seisme(s, r);
+    t.proche(e.ag, 1.1, 1e-12, 'accélération de référence zone 3 (m/s²)');
+    t.proche(e.kh, 0.1345565749, 1e-8, 'coefficient horizontal kh');
+    t.proche(e.kv, 0.0672782875, 1e-8, 'coefficient vertical kv = kh / 2');
+    t.proche(e.Pe, 6.93, 1e-9, 'surpression de Westergaard (kN)');
+    t.proche(e.zPe, 0.6, 1e-12, 'point d’application (m)');
+    t.proche(e.Finertie, e.kh * r.W, 1e-12, 'inertie de l’ouvrage = kh × poids');
+    var yg = F.section(s).yg;
+    t.proche(e.F, e.Finertie + e.Pe, 1e-9, 'effort sismique total');
+    t.proche(e.z, (e.Finertie * yg + e.Pe * e.zPe) / (e.Finertie + e.Pe), 1e-9, 'point d’application de l’effort total');
+  });
+
+  Q.cas('2.5 — Pieux bois : diamètre requis refait à la main (C24, kmod 0,5, γM 1,3)', function (t) {
+    var s = F.normaliser({type: 'pieux', H: 1.2, L: 3, Qn: 0.1, fmk: 24, entraxe: 0.8, fiche: 2, pieuD: 0.2});
+    var b = F.blum(s, 1.3, 0.2);
+    var fmd = 24 * 0.5 / 1.3;                                   // 9,23 MPa
+    t.proche(b.Mpieu, b.Mmax * 0.8 * 1.35, 1e-9, 'moment par pieu = Mmax × entraxe × 1,35 (ELU)');
+    t.proche(b.dPieuReq, Math.cbrt(32 * b.Mpieu / 1000 / (Math.PI * fmd)), 1e-9, 'diamètre requis : flexion d’une section ronde');
+    t.proche(b.Wacier, b.Mmax * 1.35 * 1e6 / 235 / 1000, 1e-9, 'module d’un profilé acier S235 (cm³/m)');
+    t.vrai(b.pieuOk === (0.2 >= b.dPieuReq), 'verdict du pieu cohérent avec le diamètre');
+  });
+
+  Q.cas('2.5 — Crue : laminage par la retenue (atténuation et retard)', function (t) {
+    var s = F.normaliser({});
+    var cr = F.crueBassin(s);
+    var Z0 = s.H;
+    var l = F.laminage(s, cr, Z0);
+    if (!l || !(l.Qpic > 0)) { t.note('laminage non calculé pour l’étude par défaut'); return; }
+    t.proche(l.attenuation, (l.Qpic - l.Opic) / l.Qpic, 1e-12, 'atténuation = (Qpic entrant − Qpic sortant) / Qpic entrant');
+    t.proche(l.retard, l.tSortie - l.tPic, 1e-12, 'retard = heure du pic sortant − heure du pic entrant');
+    t.entre(l.Opic, 0, l.Qpic * 1.0000001, 'la retenue ne crée jamais de débit : pic sortant ≤ pic entrant');
   });
 })();

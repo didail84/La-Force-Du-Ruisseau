@@ -956,6 +956,7 @@
     var en = energie(s, s.modeAval === 'auto' ? hauteurNormale(s.module, s.B, s.pente, s.K, s.fruitBerge) : hAvMod);
     var reg = reglementation(s, hAvMod);
     var avert = [];
+    if (s._ecretes && s._ecretes.length) avert.push('Valeur impossible ramenée à sa limite pour : ' + s._ecretes.join(', ') + '. Vérifiez la saisie.');
     if (s.L > s.B * 1.05) avert.push('La crête (' + fmt(s.L, 2) + ' m) est plus longue que la largeur du lit (' + fmt(s.B, 2) + ' m) : vérifie l’encastrement dans les berges.');
     if (s.bb < s.bc + (s.aUp || 0) - 1e-9) avert.push('La base est plus étroite que la crête : la section a été recadrée.');
     if (T.famille === 'poids' && s.H > 0 && s.bb / s.H < 0.5) avert.push('Base très étroite par rapport à la hauteur (moins de la moitié) : ouvrage élancé.');
@@ -976,6 +977,15 @@
     ['B', 'pente', 'K', 'Qn', 'Qc', 'module', 'H', 'L', 'bc', 'bb', 'aUp', 'gamma', 'mu', 'cU', 'Cd', 'sigmaAdm', 'hs', 'phi', 'gammaSed',
       'hAval', 'ancrage', 'echB', 'echP', 'buseD', 'buseZ', 'hBerge', 'becheAval', 'tapisAmont', 'fiche', 'hRang', 'muInt', 'bvS', 'bvL', 'bvPente', 'bvC', 'montanaA', 'montanaB', 'pj10', 'crupR', 'qPasse', 'largeurBassin', 'tirantBassin', 'prixKwh', 'invest', 'chargesPct', 'duree', 'taux', 'dispo', 'qMinFrac', 'fruitBerge', 'bergePente', 'solC', 'solPhi', 'solGamma', 'solK', 'epPermeable', 'd90', 'zoneSismique', 'solS', 'troncD', 'troncL', 'pieuD', 'entraxe', 'epMadrier', 'hMadrier', 'fmk', 'qEquip', 'rendement', 'pertes', 'heures', 'fracReserve', 'aRotor', 'cp', 'fsNormal', 'fsCrue']
       .forEach(function (k) { s[k] = nb(s[k], d[k]); });
+    /* Garde-fou des saisies (série commune, point 4) : une hauteur de 99 999 999 999 m bloquait le logiciel
+       (des milliards de coupes horizontales). Toute valeur infinie ou démesurée est ramenée à une limite et signalée. */
+    var LIMITES = {H: 30, hRang: 30, L: 500, B: 500, bb: 100, bc: 100, hBerge: 100, hAval: 100, hs: 100, ancrage: 100, fiche: 100, becheAval: 100, tapisAmont: 500, Qn: 100000, Qc: 100000, module: 100000};
+    s._ecretes = [];
+    Object.keys(s).forEach(function (k) {
+      var v = s[k]; if (typeof v !== 'number') return;
+      var lim = LIMITES[k] || 1e12;
+      if (!isFinite(v) || Math.abs(v) > lim) { s[k] = isFinite(v) ? Math.sign(v) * lim : (d[k] != null ? d[k] : 0); s._ecretes.push(k); }
+    });
     s.H = Math.max(0.01, s.H); s.L = Math.max(0.05, s.L); s.B = Math.max(0.05, s.B);
     s.bc = Math.max(0, s.bc); s.bb = Math.max(0.05, s.bb, s.bc + Math.max(0, s.aUp));
     s.aUp = clamp(s.aUp, 0, s.bb);

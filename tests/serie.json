@@ -1,0 +1,32 @@
+{
+  "logiciel": "La Force du Ruisseau",
+  "bancNoeud": [
+    "app/calculs.js",
+    "app/metre.js",
+    "app/note.js",
+    "app/plans2d.js",
+    "app/biblio.js",
+    "app/photos.js",
+    "app/socle/socle.js",
+    "app/qualite/qualite.js",
+    "app/qualite/journal.js",
+    "app/qualite/reference-figee.js",
+    "app/qualite/cas-reels.js",
+    "app/qualite/cas-reference.js"
+  ],
+  "mutation": {
+    "fichiers": [
+      "app/calculs.js"
+    ],
+    "commande": "node tests/banc-noeud.js",
+    "mutants": 30,
+    "seuil": 0.5,
+    "objectif": 0.7
+  },
+  "bancNoeudFenetre": [
+    "Ancienne sauvegarde ouverte sans perte",
+    "Sauvegarde de la version 1.0",
+    "2.2 — Photos du ruisseau",
+    "2.3 — Socle commun"
+  ]
+}
