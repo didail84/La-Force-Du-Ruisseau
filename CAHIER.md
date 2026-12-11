@@ -1,6 +1,6 @@
 # La Force du Ruisseau — fiche projet
 
-**Suite** : Chantier (accent vert #1F7A52) · **Dépôt** : `didail84/la-force-du-ruisseau` · **Licence** : MIT
+**Suite** : Chantier (accent vert #1F7A52) · **Dépôt** : `didail84/la-force-du-ruisseau` · **Licence** : tous droits réservés (© Didier Beltran)
 **Nom** : provisoire (proposé le 03/12/2026, pas encore confirmé par Didier).
 
 ## Besoin (Didier, 03/12/2026)
@@ -69,3 +69,6 @@ Laissé au bureau d'études : 2D, séisme, transport de sédiments, stabilité g
 - **2.1.0** (03/12/2026) — rubrique « Bibliothèque d’ouvrages » (29 références vérifiées dans les catalogues, 16 gratuites en ligne), lectures conseillées selon l’étude, « Pour aller plus loin » sous les rubriques, références dans la note de calcul, ma bibliothèque (état, notes, ajouts, CSV, PDF). Banc d'essai : 44/44 cas, 596 contrôles. Données : `biblio` ajouté par la migration.
 - **2.0.0** (03/12/2026) — maquette 3D, plans 2D/DXF, métré, devis, note de calcul, calculs avancés. Banc d'essai : 43/43 cas, 405 contrôles. Format de données v2 (bibliothèque de prix, options de devis) avec migration depuis v1.
 - **1.1.0** (03/12/2026) — les 8 compléments ci-dessus. Banc d'essai : 35/35 cas, 337 contrôles. Migration : les études 1.0 gardent leurs valeurs, nouveaux champs par défaut (aucune annexe).
+
+## Propriété (2026-12-11)
+- Mention « © DIDIER BELTRAN — Toute reproduction et modification du logiciel est interdite. » en bas de la fenêtre (barre d'état) et dans « À propos » — socle 3.2.0 pour les logiciels JavaScript, étiquette permanente de la barre d'état pour les logiciels Python. Licence : tous droits réservés (fichier `LICENSE`, `"license": "UNLICENSED"`), validé par Didier le 11/12/2026.

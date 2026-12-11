@@ -19,7 +19,7 @@ npm run dist:win / dist:mac
 
 ⚠️ Pré-dimensionnement : tout ouvrage important doit être validé par un bureau d'études.
 
-Licence MIT — Didier Beltran.
+© DIDIER BELTRAN — Toute reproduction et modification du logiciel est interdite. Tous droits réservés (voir LICENSE).
 
 ## Version 2.0
 Maquette 3D (Three.js r149, licence MIT, embarqué dans app/lib), plans 2D et DXF, métré, devis, note de calcul, calculs géotechniques et hydrauliques avancés.

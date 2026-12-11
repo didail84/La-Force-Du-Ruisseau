@@ -397,7 +397,7 @@ function ouvrirRecherche(){
     function maj2(){$$('button',r).forEach(function(b,j){b.classList.toggle('sel',j===sel)})}
     r.onclick=function(ev){var b=ev.target.closest('button');if(b)choisir(+b.dataset.j)};maj();i.focus()})
 }
-function aPropos(){voile('<h4>La Force du Ruisseau</h4><p>Version '+VERSION+' — Suite Chantier.<br>Poussée de l’eau, stabilité des seuils et barrages de ruisseau, crue, puissance et micro-centrale.</p><p class="sous">Logiciel de pré-dimensionnement. Tout ouvrage important doit être validé par un bureau d’études.<br>Open source (licence MIT) — github.com/didail84/la-force-du-ruisseau</p><div style="text-align:right"><button class="btn p" data-o>Fermer</button></div>',function(v){$('[data-o]',v).onclick=function(){v.remove()}})}
+function aPropos(){voile('<h4>La Force du Ruisseau</h4><p>Version '+VERSION+' — Suite Chantier.<br>Poussée de l’eau, stabilité des seuils et barrages de ruisseau, crue, puissance et micro-centrale.</p><p class="sous">Logiciel de pré-dimensionnement. Tout ouvrage important doit être validé par un bureau d’études.<br>© DIDIER BELTRAN — Toute reproduction et modification du logiciel est interdite.</p><div style="text-align:right"><button class="btn p" data-o>Fermer</button></div>',function(v){$('[data-o]',v).onclick=function(){v.remove()}})}
 
 /* ================= Panneau de détail ================= */
 function ouvrirDetail(html){$('#detail-in').innerHTML=html;$('#detail').classList.add('ouvert')}
