@@ -18,7 +18,7 @@
 
   Q.config({
     logiciel: 'La Force du Ruisseau',
-    version: '2.4.1',
+    version: '2.5.0',
     depot: 'didail84/la-force-du-ruisseau',
     couleur: '#1F7A52',
     sources: [

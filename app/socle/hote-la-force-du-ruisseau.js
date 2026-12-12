@@ -13,7 +13,7 @@
   'use strict';
   var SC = window.Socle;
   if (!SC) return;
-  var VERSION = '2.4.1';
+  var VERSION = '2.5.0';
 
   SC.init({
     logiciel: 'La Force du Ruisseau', version: VERSION, suite: 'chantier',
@@ -67,7 +67,11 @@
   SC.aide.page({titre: 'Chantiers partagés', texte: 'Le chantier indiqué dans chaque étude est partagé avec Roseau Gestion, PhotoMaster, la Vigie des Risques… (fichier Documents/Didail/base-commune.json). Rien n’est jamais écrasé.'});
 
   /* ---------- Socle 3.0 : Le Carrefour — nouveautés, prochainement, liens avec les autres logiciels ---------- */
-  SC.conf.nouveautes = [{version: '2.4.1', date: '2026-12-09', lignes: [
+  SC.conf.nouveautes = [{version: '2.5.0', date: '2026-12-12', lignes: [
+    "Envoyer (📤 en bas de la fenêtre, Ctrl+Maj+E) : par WhatsApp ou par mail, avec le PDF de l’écran affiché ; carnet de contacts commun à tous les logiciels.",
+    "Imprimer (🖨, Ctrl+P) : avec l’en-tête de la société, la date, les numéros de page et la mention © DIDIER BELTRAN en pied de page.",
+    "Documents et photos (📎, Ctrl+Maj+J) : pièces jointes rangées par dossier ; Numériser avec le scanner de l’ordinateur, la caméra ou une photo — recadrée, contrastée, plusieurs pages réunies en un seul PDF."
+  ]}, {version: '2.4.1', date: '2026-12-09', lignes: [
     'Mention de propriété en bas de la fenêtre : © DIDIER BELTRAN — Toute reproduction et modification du logiciel est interdite.',
     'Fiabilité : une hauteur ou une dimension impossible (ex. 99 999 999 999 m) ne fige plus le logiciel : la valeur est ramenée à sa limite et signalée.',
     'Maquette 3D : au-delà de 4 000 cages, un bloc par rangée (évite le plantage de la fenêtre sur un très grand ouvrage).',
